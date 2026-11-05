@@ -296,12 +296,7 @@ final class SqsDriver implements DriverInterface
     private function queueUrl(string $destination): string
     {
         if (preg_match('~^https?://~i', $destination) === 1) {
-            $parts = parse_url($destination);
-            if ($parts === false || !isset($parts['host']) || $parts['host'] === '') {
-                throw new \InvalidArgumentException(sprintf('Invalid SQS queue URL [%s].', $destination));
-            }
-
-            return $destination;
+            return self::assertQueueUrl($destination, $this->client->endpoint('sqs'));
         }
 
         if (isset($this->queueUrls[$destination])) {
@@ -321,7 +316,43 @@ final class SqsDriver implements DriverInterface
             throw new ProtocolException('SQS GetQueueUrl response is missing QueueUrl.');
         }
 
-        return $this->queueUrls[$destination] = $url;
+        return $this->queueUrls[$destination] = self::assertQueueUrl($url, $this->client->endpoint('sqs'));
+    }
+
+    /**
+     * Queue URLs are signed with the connection credentials, so they must stay
+     * on the configured endpoint instead of pointing at an arbitrary host.
+     */
+    private static function assertQueueUrl(string $url, string $endpoint): string
+    {
+        $parts = parse_url($url);
+        $base = parse_url($endpoint);
+        if ($parts === false || !isset($parts['scheme'], $parts['host']) || $parts['host'] === ''
+            || $base === false || !isset($base['scheme'], $base['host'])
+        ) {
+            throw new \InvalidArgumentException(sprintf('Invalid SQS queue URL [%s].', $url));
+        }
+
+        $scheme = strtolower($parts['scheme']);
+        $baseScheme = strtolower($base['scheme']);
+        $port = $parts['port'] ?? ($scheme === 'https' ? 443 : 80);
+        $basePort = $base['port'] ?? ($baseScheme === 'https' ? 443 : 80);
+
+        if (($scheme !== 'http' && $scheme !== 'https')
+            || isset($parts['user']) || isset($parts['pass'])
+            || isset($parts['query']) || isset($parts['fragment'])
+            || $scheme !== $baseScheme
+            || strcasecmp($parts['host'], $base['host']) !== 0
+            || $port !== $basePort
+        ) {
+            throw new \InvalidArgumentException(sprintf(
+                'SQS queue URL [%s] must use the configured endpoint [%s].',
+                $url,
+                $endpoint,
+            ));
+        }
+
+        return $url;
     }
 
     private function deleteMessage(string $queueUrl, string $receiptHandle): void

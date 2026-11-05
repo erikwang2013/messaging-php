@@ -25,6 +25,9 @@ final class NatsProtocol
     public const ID_HEADER = 'Messaging-Id';
     public const KEY_HEADER = 'Messaging-Key';
 
+    /** Upper bound on a single MSG/HMSG payload (NATS itself defaults to 1 MiB). */
+    public const MAX_FRAME_SIZE = 64 * 1024 * 1024;
+
     public static function connectPayload(?string $user = null, ?string $pass = null, bool $headers = true): string
     {
         $payload = [
@@ -253,17 +256,21 @@ final class NatsProtocol
         }
 
         if (!$withHeaders) {
+            $size = self::nonNegativeInt($arguments[0]);
+            self::assertFrameSize($size, 'MSG');
+
             return [
                 'type' => 'MSG',
                 'subject' => $subject,
                 'sid' => $sid,
                 'reply' => $reply,
-                'size' => self::nonNegativeInt($arguments[0]),
+                'size' => $size,
             ];
         }
 
         $headerSize = self::nonNegativeInt($arguments[0]);
         $totalSize = self::nonNegativeInt($arguments[1]);
+        self::assertFrameSize($totalSize, 'HMSG');
         if ($headerSize > $totalSize) {
             throw new ProtocolException('Malformed HMSG line, header size exceeds total size.');
         }
@@ -285,6 +292,18 @@ final class NatsProtocol
         }
 
         return (int) $value;
+    }
+
+    private static function assertFrameSize(int $size, string $command): void
+    {
+        if ($size > self::MAX_FRAME_SIZE) {
+            throw new ProtocolException(sprintf(
+                'NATS %s payload of %d bytes exceeds the %d-byte limit.',
+                $command,
+                $size,
+                self::MAX_FRAME_SIZE,
+            ));
+        }
     }
 
     private static function subject(string $subject, bool $allowWildcards = false): string

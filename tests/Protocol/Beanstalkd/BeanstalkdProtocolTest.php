@@ -115,6 +115,15 @@ final class BeanstalkdProtocolTest extends TestCase
         $driver->publish('proto-tube', new Message('hello'));
     }
 
+    public function test_oversized_reserved_body_is_rejected(): void
+    {
+        $driver = $this->brokerDriver('oversized');
+
+        $this->expectException(ProtocolException::class);
+
+        $driver->receive('proto-tube', new ReceiveOptions(1000));
+    }
+
     private function brokerDriver(string $mode): DriverInterface
     {
         $this->driver = (new BeanstalkdFactory())->create(ConnectionConfig::fromArray('protocol', [

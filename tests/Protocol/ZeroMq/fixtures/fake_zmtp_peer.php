@@ -73,6 +73,12 @@ if ($mode === 'multipart') {
     hold($first);
 }
 
+if ($mode === 'oversized-frame') {
+    readFrameBlocking($first);
+    writeAll($first, chr(0x02) . pack('J', 0x7FFFFFFF));
+    hold($first);
+}
+
 if ($mode === 'split-frame') {
     $subscription = readFrameBlocking($first);
     $body = substr($subscription['body'], 1) . 'hello';

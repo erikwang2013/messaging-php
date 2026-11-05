@@ -309,6 +309,31 @@ final class SqsDriverTest extends TestCase
         $this->driver()->publish('bad queue name', new Message('x'));
     }
 
+    public function test_queue_url_outside_configured_endpoint_is_rejected(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        $this->driver()->publish('https://169.254.169.254/123456789012/events', new Message('x'));
+    }
+
+    public function test_queue_url_with_credentials_is_rejected(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        $this->driver()->publish('https://user:pass@sqs.example.test/123456789012/events', new Message('x'));
+    }
+
+    public function test_get_queue_url_response_outside_configured_endpoint_is_rejected(): void
+    {
+        $driver = $this->driver([
+            self::jsonResponse(['QueueUrl' => 'https://169.254.169.254/123456789012/events']),
+        ]);
+
+        $this->expectException(\InvalidArgumentException::class);
+
+        $driver->publish('events', new Message('x'));
+    }
+
     public function test_invalid_visibility_timeout_is_rejected(): void
     {
         $this->expectException(\InvalidArgumentException::class);
@@ -328,6 +353,7 @@ final class SqsDriverTest extends TestCase
             'access_key' => 'AKID',
             'secret_key' => 'SECRET',
             'timeout' => 2.0,
+            'endpoint' => 'https://sqs.example.test',
         ]);
 
         if ($http === null) {

@@ -103,6 +103,15 @@ final class ZeroMqDriverProtocolTest extends TestCase
         $driver->close();
     }
 
+    public function test_oversized_frame_is_rejected(): void
+    {
+        $driver = $this->driver($this->startPeer('oversized-frame'));
+
+        $this->expectException(ProtocolException::class);
+
+        $driver->receive('proto.big', new ReceiveOptions(1000));
+    }
+
     public function test_timeout_mid_frame_resumes_without_losing_the_stream(): void
     {
         $driver = $this->driver($this->startPeer('split-frame'));

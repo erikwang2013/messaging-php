@@ -10,6 +10,9 @@ use Erikwang2013\Messaging\Support\Socket;
 
 final class BeanstalkdProtocol
 {
+    /** Upper bound on a server-reported body length, to avoid huge allocations. */
+    private const MAX_BODY_BYTES = 64 * 1024 * 1024;
+
     /**
      * Responses that report a rejected request rather than a malformed exchange.
      */
@@ -197,6 +200,14 @@ final class BeanstalkdProtocol
 
     private function readBody(int $bytes): string
     {
+        if ($bytes > self::MAX_BODY_BYTES) {
+            throw new ProtocolException(sprintf(
+                'Beanstalkd response body of %d bytes exceeds the %d-byte limit.',
+                $bytes,
+                self::MAX_BODY_BYTES,
+            ));
+        }
+
         $body = $this->socket->read($bytes);
         if ($this->socket->read(2) !== "\r\n") {
             throw new ProtocolException('Beanstalkd response body was not terminated by CRLF.');

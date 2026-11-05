@@ -118,6 +118,11 @@ while (($line = fgets($client)) !== false) {
                 break;
             }
 
+            if ($mode === 'oversized') {
+                respond($client, "RESERVED 1 99999999999\r\n");
+                break;
+            }
+
             $foundId = null;
             foreach ($jobs as $id => $job) {
                 if (in_array($job['tube'], $watched, true)) {

@@ -160,6 +160,20 @@ final class NatsProtocolTest extends TestCase
         NatsProtocol::parseCommand("HMSG orders 7 30 10\r\n");
     }
 
+    public function test_rejects_oversized_msg_payload(): void
+    {
+        $this->expectException(ProtocolException::class);
+
+        NatsProtocol::parseCommand('MSG orders 7 ' . (NatsProtocol::MAX_FRAME_SIZE + 1) . "\r\n");
+    }
+
+    public function test_rejects_oversized_hmsg_payload(): void
+    {
+        $this->expectException(ProtocolException::class);
+
+        NatsProtocol::parseCommand('HMSG orders 7 10 ' . (NatsProtocol::MAX_FRAME_SIZE + 1) . "\r\n");
+    }
+
     public function test_rejects_invalid_info_json(): void
     {
         $this->expectException(ProtocolException::class);

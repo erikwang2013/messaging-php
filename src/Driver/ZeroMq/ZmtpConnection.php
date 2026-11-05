@@ -18,6 +18,9 @@ use Erikwang2013\Messaging\Support\Socket;
  */
 final class ZmtpConnection
 {
+    /** Upper bound on a single frame, to avoid huge allocations from a hostile peer. */
+    private const MAX_FRAME_BYTES = 64 * 1024 * 1024;
+
     private Socket $socket;
     private string $readBuffer = '';
 
@@ -100,7 +103,7 @@ final class ZmtpConnection
         }
 
         if (($flags & ZmtpProtocol::FLAG_LONG) !== 0) {
-            $this->fill(10);
+            $this->fill(9);
             $unpacked = unpack('J', substr($this->readBuffer, 1, 8));
             $size = is_array($unpacked) ? (int) $unpacked[1] : -1;
             $offset = 9;
@@ -111,6 +114,14 @@ final class ZmtpConnection
 
         if ($size < 0) {
             throw new ProtocolException('Malformed ZMTP frame: invalid 64-bit size.');
+        }
+
+        if ($size > self::MAX_FRAME_BYTES) {
+            throw new ProtocolException(sprintf(
+                'ZMTP frame of %d bytes exceeds the %d-byte limit.',
+                $size,
+                self::MAX_FRAME_BYTES,
+            ));
         }
 
         $this->fill($offset + $size);
