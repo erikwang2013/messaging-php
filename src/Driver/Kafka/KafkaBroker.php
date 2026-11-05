@@ -239,14 +239,6 @@ final class KafkaBroker
         return $this->port;
     }
 
-    /**
-     * @return array{0: int, 1: int}|null
-     */
-    public function versionRange(int $apiKey): ?array
-    {
-        return $this->versions[$apiKey] ?? null;
-    }
-
     public function isOpen(): bool
     {
         return $this->connection->isOpen();

@@ -3,7 +3,7 @@
   <title id="feat-title">messaging-php Feature Design</title>
   <desc id="feat-desc">Six capability areas: unified API, capability model, driver registry covering 20 driver names and 13 protocol stacks, pure PHP transport, framework integration with native Composer auto-registration, and 739 tests with a CI matrix.</desc>
   <style>
-    text{font-family:system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;fill:#14213D}
+    text{font-family:system-ui,'Noto Sans SC','Source Han Sans SC',sans-serif;fill:#14213D}
     .title{font-size:22px;font-weight:700}
     .sub{font-size:11.5px;fill:#5B6478}
     .ct{font-size:14px;font-weight:700}

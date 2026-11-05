@@ -123,11 +123,6 @@ final class Encoder
         return $this;
     }
 
-    public function length(): int
-    {
-        return strlen($this->buffer);
-    }
-
     public function toString(): string
     {
         return $this->buffer;

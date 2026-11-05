@@ -3,7 +3,7 @@
   <title id="life-title">messaging-php 生命周期</title>
   <desc id="life-desc">从 Composer 安装与配置复制开始：Config 校验、Manager 懒加载、驱动查找、工厂创建（Redis/NATS/RabbitMQ 工厂期连接，其余惰性）、能力门禁、发布消费循环、ack 或 reject，以及 close/disconnect/reconnect。CI 覆盖 PHP 8.0–8.5。</desc>
   <style>
-    text{font-family:system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;fill:#14213D}
+    text{font-family:system-ui,'Noto Sans SC','Source Han Sans SC',sans-serif;fill:#14213D}
     .title{font-size:22px;font-weight:700}
     .sub{font-size:11.5px;fill:#5B6478}
     .section{font-size:12.5px;font-weight:700}

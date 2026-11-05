@@ -3,7 +3,7 @@
   <title id="arch-title">messaging-php Architecture</title>
   <desc id="arch-desc">Four layers from top to bottom: framework adapters with native Composer auto-registration, core, drivers grouped by 13 protocol stacks covering 20 driver names, and brokers or cloud services. PHP 8.0–8.5 is supported across the CI matrix and all 20 drivers are shipped.</desc>
   <style>
-    text{font-family:system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;fill:#14213D}
+    text{font-family:system-ui,'Noto Sans SC','Source Han Sans SC',sans-serif;fill:#14213D}
     .title{font-size:22px;font-weight:700}
     .sub{font-size:11.5px;fill:#5B6478}
     .lane{font-size:12.5px;font-weight:700}

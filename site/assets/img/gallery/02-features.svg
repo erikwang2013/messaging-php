@@ -3,7 +3,7 @@
   <title id="feat-title">messaging-php 功能设计</title>
   <desc id="feat-desc">六个能力面：统一 API、能力模型、驱动注册表（20 个驱动名 / 13 套协议栈）、纯 PHP 传输、框架集成与 Composer 自动注册、739 个测试与 CI 矩阵。</desc>
   <style>
-    text{font-family:system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;fill:#14213D}
+    text{font-family:system-ui,'Noto Sans SC','Source Han Sans SC',sans-serif;fill:#14213D}
     .title{font-size:22px;font-weight:700}
     .sub{font-size:11.5px;fill:#5B6478}
     .ct{font-size:15px;font-weight:700}

@@ -44,14 +44,6 @@ final class RocketMqCommand
         return $this->body;
     }
 
-    /**
-     * @return array<string, string>
-     */
-    public function extFields(): array
-    {
-        return $this->extFields;
-    }
-
     public function ext(string $name): ?string
     {
         return $this->extFields[$name] ?? null;
