@@ -159,10 +159,19 @@ final class KafkaConfig
                         throw new \InvalidArgumentException(sprintf('Invalid Kafka broker address [%s].', $entry));
                     }
 
-                    $port = (int) substr($suffix, 1);
+                    $portString = substr($suffix, 1);
+                    if (preg_match('/^\d+$/', $portString) !== 1) {
+                        throw new \InvalidArgumentException(sprintf('Invalid Kafka broker address [%s].', $entry));
+                    }
+
+                    $port = (int) $portString;
                 }
             } elseif (substr_count($entry, ':') === 1) {
                 [$host, $portString] = explode(':', $entry);
+                if (preg_match('/^\d+$/', $portString) !== 1) {
+                    throw new \InvalidArgumentException(sprintf('Invalid Kafka broker address [%s].', $entry));
+                }
+
                 $port = (int) $portString;
             }
 

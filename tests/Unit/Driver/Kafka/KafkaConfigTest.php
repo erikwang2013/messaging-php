@@ -86,6 +86,8 @@ final class KafkaConfigTest extends TestCase
             [['brokers' => []], 'brokers'],
             [['brokers' => ['']], 'brokers'],
             [['brokers' => ['host:0']], 'Invalid Kafka broker address'],
+            [['brokers' => ['host:9092abc']], 'Invalid Kafka broker address'],
+            [['brokers' => ['[::1]:9092abc']], 'Invalid Kafka broker address'],
             [['brokers' => ['[::1']], 'Invalid Kafka broker address'],
             [['brokers' => ['host'], 'group_id' => ''], 'group_id'],
             [['brokers' => ['host'], 'client_id' => 1], 'client_id'],

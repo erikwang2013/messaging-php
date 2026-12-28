@@ -103,6 +103,56 @@ final class RecordBatchTest extends TestCase
         self::assertSame($records[0]['value'], $decoded[0]['value']);
     }
 
+    public function test_gzip_bomb_larger_than_the_decompressed_limit_is_rejected(): void
+    {
+        if (!function_exists('deflate_init')) {
+            self::markTestSkipped('ext-zlib is not installed.');
+        }
+
+        $context = deflate_init(ZLIB_ENCODING_GZIP, ['level' => 1]);
+        self::assertNotFalse($context);
+        $chunk = str_repeat('a', 1024 * 1024);
+        $compressed = '';
+        for ($i = 0; $i < 65; $i++) {
+            $part = deflate_add($context, $chunk, ZLIB_NO_FLUSH);
+            self::assertIsString($part);
+            $compressed .= $part;
+        }
+        $tail = deflate_add($context, '', ZLIB_FINISH);
+        self::assertIsString($tail);
+        $compressed .= $tail;
+
+        $batch = self::withAttributes(RecordBatch::encode([[
+            'key' => null,
+            'value' => 'hello',
+            'headers' => [],
+            'timestamp' => 1700000000000,
+        ]]), 1);
+        $batch = substr_replace($batch, $compressed, 61);
+        $batch = substr_replace($batch, pack('N', strlen($batch) - 12), 8, 4);
+        $batch = substr_replace($batch, pack('N', Crc32c::compute(substr($batch, 21))), 17, 4);
+
+        $this->expectException(ProtocolException::class);
+        $this->expectExceptionMessage('output exceeds 67108864 bytes');
+
+        RecordBatch::decode($batch);
+    }
+
+    public function test_control_batch_only_advances_next_offset(): void
+    {
+        $batch = self::withAttributes(RecordBatch::encode([[
+            'key' => null,
+            'value' => 'marker',
+            'headers' => [],
+            'timestamp' => 1700000000000,
+        ]]), 0x20);
+        $batch = substr_replace($batch, pack('J', 5), 0, 8);
+
+        $nextOffset = null;
+        self::assertSame([], RecordBatch::decode($batch, 5, 10, $nextOffset));
+        self::assertSame(6, $nextOffset);
+    }
+
     public function test_unsupported_compression_is_rejected(): void
     {
         $this->expectException(UnsupportedFeatureException::class);
@@ -165,8 +215,13 @@ final class RecordBatchTest extends TestCase
 
     private static function withCompression(string $batch, int $codec): string
     {
-        $batch[21] = chr(0);
-        $batch[22] = chr($codec);
+        return self::withAttributes($batch, $codec);
+    }
+
+    private static function withAttributes(string $batch, int $attributes): string
+    {
+        $batch[21] = chr(($attributes >> 8) & 0xff);
+        $batch[22] = chr($attributes & 0xff);
         $crc = Crc32c::compute(substr($batch, 21));
 
         return substr_replace($batch, pack('N', $crc), 17, 4);

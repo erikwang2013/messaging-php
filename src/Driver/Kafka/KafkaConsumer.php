@@ -398,13 +398,19 @@ final class KafkaConsumer
                         continue;
                     }
 
+                    $nextOffset = null;
                     $records = RecordBatch::decode(
                         $raw,
                         $this->positions[$topic][$partition] ?? 0,
                         $this->config->maxPollRecords,
+                        $nextOffset,
                     );
 
                     if ($records === []) {
+                        if ($nextOffset !== null && $nextOffset > ($this->positions[$topic][$partition] ?? 0)) {
+                            $this->positions[$topic][$partition] = $nextOffset;
+                        }
+
                         continue;
                     }
 
