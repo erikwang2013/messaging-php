@@ -67,6 +67,7 @@
 - 每次 `receive` 最多取一条消息（`COUNT 1`）。
 - `max_length` 使用 `MAXLEN ~ n` 近似裁剪：Redis 按内部宏节点整块裁剪，
   小流可能暂时保留多于 `n` 条，属预期行为；需要精确上限请改用 `MAXLEN n` 语义。
+- RESP 回复有解析上限：bulk string 64 MiB、数组 100000 项、嵌套 128 层、单次回复 100000 个值；超限抛 `ProtocolException`，防止异常或恶意响应耗尽内存。
 - 连接断开后不自动重连。
 
 ## 示例

@@ -52,6 +52,28 @@ final class KafkaDriverTest extends TestCase
         $driver->publishBatch('orders', [new Message('body', [], null, 5)]);
     }
 
+    public function test_publish_batch_validates_message_types_before_delay_checks(): void
+    {
+        $driver = $this->driver('kafka');
+        $warnings = [];
+        set_error_handler(static function (int $severity, string $message) use (&$warnings): bool {
+            $warnings[] = $message;
+
+            return true;
+        });
+
+        try {
+            $driver->publishBatch('orders', ['not-a-message']);
+            self::fail('Expected an InvalidArgumentException.');
+        } catch (\InvalidArgumentException $exception) {
+            self::assertSame('Kafka publishBatch expects a list of Message objects.', $exception->getMessage());
+        } finally {
+            restore_error_handler();
+        }
+
+        self::assertSame([], $warnings);
+    }
+
     public function test_factories_create_drivers_for_each_alias(): void
     {
         $factories = [

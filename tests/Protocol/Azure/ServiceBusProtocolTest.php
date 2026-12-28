@@ -104,7 +104,8 @@ final class ServiceBusProtocolTest extends TestCase
         $driver->publish('orders', new Message('later', [], null, 1000));
         self::assertNull($driver->receive('orders', new ReceiveOptions(10)));
 
-        usleep(1_100_000);
+        // One-second scheduling resolution can add up to a second of rounding.
+        usleep(2_100_000);
 
         $message = $driver->receive('orders', new ReceiveOptions(1000));
         self::assertNotNull($message);

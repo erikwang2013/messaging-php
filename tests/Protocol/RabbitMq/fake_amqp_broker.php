@@ -6,7 +6,7 @@ declare(strict_types=1);
  * Minimal scripted AMQP 0-9-1 server used by RabbitMqProtocolTest.
  *
  * Usage: php fake_amqp_broker.php <mode> <log-file>
- * Modes: normal, heartbeat, malformed, auth-error.
+ * Modes: normal, heartbeat, malformed, auth-error, oversized-body.
  *
  * Prints the listening port on stdout, accepts a single client and logs every
  * received frame as a base64 line to <log-file>.
@@ -252,6 +252,20 @@ while (true) {
         $tag = (string) ($args['consumer_tag'] ?? '');
         $consumerByQueue[$queue] = $tag;
         $sendMethod($channel, Protocol::CLASS_BASIC, Protocol::BASIC_CONSUME_OK, Codec::shortstr($tag));
+        if ($mode === 'oversized-body') {
+            $sendMethod(
+                $channel,
+                Protocol::CLASS_BASIC,
+                Protocol::BASIC_DELIVER,
+                Codec::shortstr($tag)
+                . Codec::longlong(1)
+                . Codec::bits([false])
+                . Codec::shortstr('')
+                . Codec::shortstr($queue),
+            );
+            $sendFrame(Frame::TYPE_HEADER, $channel, ContentHeader::encode(67_108_865, null, null, [], 2));
+            continue;
+        }
         foreach ($queued[$queue] ?? [] as $queuedMessage) {
             $deliver($channel, $tag, $queuedMessage['routing_key'], $queuedMessage['header'], $queuedMessage['body'], false);
         }

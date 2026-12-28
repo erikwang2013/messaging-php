@@ -57,6 +57,12 @@ final class KafkaDriver implements DriverInterface
 
     public function publishBatch(string $destination, array $messages, array $options = []): array
     {
+        foreach ($messages as $message) {
+            if (!$message instanceof Message) {
+                throw new \InvalidArgumentException('Kafka publishBatch expects a list of Message objects.');
+            }
+        }
+
         $this->assertNoDelay($messages);
 
         if ($messages === []) {
@@ -69,10 +75,6 @@ final class KafkaDriver implements DriverInterface
         $placement = [];
 
         foreach ($messages as $message) {
-            if (!$message instanceof Message) {
-                throw new \InvalidArgumentException('Kafka publishBatch expects a list of Message objects.');
-            }
-
             $partition = $message->key !== null
                 ? Murmur2::partition($message->key, count($partitions))
                 : $this->roundRobinPartition($destination, $partitions);

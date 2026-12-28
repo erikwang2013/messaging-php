@@ -11,6 +11,11 @@ use Erikwang2013\Messaging\Exception\ProtocolException;
  */
 final class RespParser
 {
+    private const MAX_BULK_BYTES = 64 * 1024 * 1024;
+    private const MAX_ARRAY_ITEMS = 100_000;
+    private const MAX_VALUES = 100_000;
+    private const MAX_DEPTH = 128;
+
     /**
      * @param \Closure(): string $readLine
      * @param \Closure(int): string $readBytes
@@ -23,6 +28,17 @@ final class RespParser
 
     public function parse(): mixed
     {
+        $values = 0;
+
+        return $this->parseValue(0, $values);
+    }
+
+    private function parseValue(int $depth, int &$values): mixed
+    {
+        if (++$values > self::MAX_VALUES) {
+            throw new ProtocolException(sprintf('RESP reply exceeds the %d-value limit.', self::MAX_VALUES));
+        }
+
         $line = $this->line();
         if ($line === '') {
             throw new ProtocolException('Empty RESP reply.');
@@ -36,7 +52,7 @@ final class RespParser
             '-' => throw new ProtocolException($payload),
             ':' => $this->integer($payload),
             '$' => $this->bulkString($payload),
-            '*' => $this->array($payload),
+            '*' => $this->array($payload, $depth, $values),
             default => throw new ProtocolException(sprintf('Unexpected RESP type byte [%s].', $type)),
         };
     }
@@ -71,6 +87,14 @@ final class RespParser
             throw new ProtocolException(sprintf('Malformed RESP bulk length [%d].', $length));
         }
 
+        if ($length > self::MAX_BULK_BYTES) {
+            throw new ProtocolException(sprintf(
+                'RESP bulk string of %d bytes exceeds the %d-byte limit.',
+                $length,
+                self::MAX_BULK_BYTES,
+            ));
+        }
+
         $value = ($this->readBytes)($length);
         if (strlen($value) !== $length || ($this->readBytes)(2) !== "\r\n") {
             throw new ProtocolException('Malformed RESP bulk string.');
@@ -82,7 +106,7 @@ final class RespParser
     /**
      * @return list<mixed>|null
      */
-    private function array(string $payload): ?array
+    private function array(string $payload, int $depth, int &$values): ?array
     {
         $count = $this->integer($payload);
         if ($count === -1) {
@@ -93,9 +117,21 @@ final class RespParser
             throw new ProtocolException(sprintf('Malformed RESP array length [%d].', $count));
         }
 
+        if ($count > self::MAX_ARRAY_ITEMS) {
+            throw new ProtocolException(sprintf(
+                'RESP array of %d items exceeds the %d-item limit.',
+                $count,
+                self::MAX_ARRAY_ITEMS,
+            ));
+        }
+
+        if ($depth >= self::MAX_DEPTH) {
+            throw new ProtocolException(sprintf('RESP nesting exceeds the %d-level limit.', self::MAX_DEPTH));
+        }
+
         $items = [];
         for ($i = 0; $i < $count; $i++) {
-            $items[] = $this->parse();
+            $items[] = $this->parseValue($depth + 1, $values);
         }
 
         return $items;

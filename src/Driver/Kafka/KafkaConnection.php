@@ -76,24 +76,23 @@ final class KafkaConnection
             }
 
             $response = $this->socket->read($size);
-        } catch (ConnectionException $exception) {
+            $decoder = new Decoder($response);
+            $responseCorrelationId = $decoder->int32();
+            if ($responseHeaderVersion >= 1) {
+                $decoder->skipTags();
+            }
+
+            if ($responseCorrelationId !== $correlationId) {
+                throw new ProtocolException(sprintf(
+                    'Kafka response correlation id [%d] does not match request [%d].',
+                    $responseCorrelationId,
+                    $correlationId,
+                ));
+            }
+        } catch (ConnectionException | ProtocolException $exception) {
             $this->close();
 
             throw $exception;
-        }
-
-        $decoder = new Decoder($response);
-        $responseCorrelationId = $decoder->int32();
-        if ($responseHeaderVersion >= 1) {
-            $decoder->skipTags();
-        }
-
-        if ($responseCorrelationId !== $correlationId) {
-            throw new ProtocolException(sprintf(
-                'Kafka response correlation id [%d] does not match request [%d].',
-                $responseCorrelationId,
-                $correlationId,
-            ));
         }
 
         return $decoder;

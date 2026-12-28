@@ -147,6 +147,25 @@ final class ServiceBusDriverTest extends TestCase
         self::assertSame('timeout=30', $this->lastRequest()->getUri()->getQuery());
     }
 
+    public function test_delay_is_never_rounded_down_to_the_current_second(): void
+    {
+        // Wait until the current second is underway, where truncating time()
+        // would schedule the message earlier than now + delay.
+        while (($now = microtime(true)) - floor($now) < 0.05) {
+            usleep(10_000);
+        }
+
+        $driver = $this->createDriver();
+        $startedMs = microtime(true) * 1000;
+        $driver->publish('orders', new Message('later', [], null, 1000));
+
+        $properties = $this->brokerProperties($this->history[0]['request']);
+        $scheduledMs = ((int) strtotime((string) $properties['ScheduledEnqueueTimeUtc'])) * 1000;
+
+        self::assertGreaterThanOrEqual($startedMs + 1000, $scheduledMs);
+        self::assertNull($driver->receive('orders', new ReceiveOptions(10)));
+    }
+
     public function test_delay_sets_scheduled_enqueue_time(): void
     {
         $driver = $this->createDriver();

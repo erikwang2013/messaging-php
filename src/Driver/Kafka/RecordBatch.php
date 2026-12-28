@@ -20,6 +20,8 @@ final class RecordBatch
     private const COMPRESSION_NONE = 0;
     private const COMPRESSION_GZIP = 1;
     private const ATTRIBUTES_CONTROL = 0x20;
+    private const MAX_DECOMPRESSED_BYTES = 64 * 1024 * 1024;
+    private const GUNZIP_CHUNK_BYTES = 4096;
 
     /**
      * @param list<array{key: ?string, value: ?string, headers: array<string, ?string>, timestamp: int}> $records
@@ -85,12 +87,24 @@ final class RecordBatch
     }
 
     /**
+     * @param-out int $nextOffset offset to resume scanning at when the response yields no records
      * @return list<array{offset: int, timestamp: int, key: ?string, value: ?string, headers: array<string, ?string>}>
      */
-    public static function decode(string $data, int $requestOffset = 0, int $maxRecords = PHP_INT_MAX): array
-    {
+    public static function decode(
+        string $data,
+        int $requestOffset = 0,
+        int $maxRecords = PHP_INT_MAX,
+        ?int &$nextOffset = null,
+    ): array {
         $records = [];
+        $next = $requestOffset;
         $decoder = new Decoder($data);
+
+        if ($maxRecords <= 0) {
+            $nextOffset = $next;
+
+            return $records;
+        }
 
         while ($decoder->remaining() >= 12) {
             $batchStart = $decoder->position();
@@ -125,7 +139,7 @@ final class RecordBatch
             }
 
             $attributes = $read->int16();
-            $read->int32(); // last offset delta
+            $lastOffsetDelta = $read->int32();
             $baseTimestamp = $read->int64();
             $read->int64(); // max timestamp
             $read->int64(); // producer id
@@ -143,31 +157,104 @@ final class RecordBatch
                     ));
                 }
 
-                $decompressed = @gzdecode($payload);
-                if ($decompressed === false) {
-                    throw new ProtocolException('Unable to gunzip a Kafka record batch.');
-                }
-
-                $payload = $decompressed;
+                $payload = self::gunzip($payload);
             }
 
             $decoder->skip($batchLength);
+            $batchNext = $baseOffset + max(0, $lastOffsetDelta) + 1;
 
             if (($attributes & self::ATTRIBUTES_CONTROL) !== 0) {
+                $next = max($next, $batchNext);
                 continue;
             }
 
             $readRecords = self::decodeRecords($payload, $recordCount, $baseOffset, $baseTimestamp, $requestOffset, $maxRecords - count($records));
             foreach ($readRecords as $record) {
                 $records[] = $record;
+                $next = $record['offset'] + 1;
+            }
+
+            if ($records === []) {
+                $next = max($next, $batchNext);
             }
 
             if (count($records) >= $maxRecords) {
-                break;
+                $nextOffset = $records[count($records) - 1]['offset'] + 1;
+
+                return $records;
             }
         }
 
+        $nextOffset = $next;
+
         return $records;
+    }
+
+    private static function gunzip(string $payload): string
+    {
+        if (!function_exists('inflate_init')) {
+            throw new UnsupportedFeatureException('Kafka gzip compression requires the zlib extension.');
+        }
+
+        $context = @inflate_init(ZLIB_ENCODING_GZIP);
+        $buffer = $context === false ? false : @fopen('php://temp/maxmemory:1048576', 'w+b');
+        if ($context === false || $buffer === false) {
+            if (is_resource($buffer)) {
+                fclose($buffer);
+            }
+
+            throw self::gunzipError();
+        }
+
+        try {
+            $length = strlen($payload);
+            $offset = 0;
+            $total = 0;
+            while (true) {
+                $finishing = $offset >= $length;
+                $chunk = @inflate_add(
+                    $context,
+                    $finishing ? '' : substr($payload, $offset, self::GUNZIP_CHUNK_BYTES),
+                    $finishing ? ZLIB_FINISH : ZLIB_NO_FLUSH,
+                );
+                if ($chunk === false || $total + strlen($chunk) > self::MAX_DECOMPRESSED_BYTES) {
+                    throw self::gunzipError();
+                }
+
+                if ($chunk !== '' && fwrite($buffer, $chunk) !== strlen($chunk)) {
+                    throw self::gunzipError();
+                }
+
+                $total += strlen($chunk);
+                if (inflate_get_status($context) === ZLIB_STREAM_END) {
+                    break;
+                }
+
+                if ($finishing) {
+                    throw self::gunzipError();
+                }
+
+                $offset += self::GUNZIP_CHUNK_BYTES;
+            }
+
+            rewind($buffer);
+            $output = stream_get_contents($buffer);
+            if ($output === false) {
+                throw self::gunzipError();
+            }
+
+            return $output;
+        } finally {
+            fclose($buffer);
+        }
+    }
+
+    private static function gunzipError(): ProtocolException
+    {
+        return new ProtocolException(sprintf(
+            'Unable to gunzip a Kafka record batch (invalid data or output exceeds %d bytes).',
+            self::MAX_DECOMPRESSED_BYTES,
+        ));
     }
 
     /**
