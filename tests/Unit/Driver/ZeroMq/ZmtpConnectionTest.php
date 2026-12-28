@@ -18,7 +18,11 @@ final class ZmtpConnectionTest extends TestCase
             'pendingFrames' => ['x'],
             'pendingBytes' => 64 * 1024 * 1024,
         ] as $name => $value) {
-            (new \ReflectionProperty(ZmtpConnection::class, $name))->setValue($connection, $value);
+            $property = new \ReflectionProperty(ZmtpConnection::class, $name);
+            if (PHP_VERSION_ID < 80100) {
+                $property->setAccessible(true);
+            }
+            $property->setValue($connection, $value);
         }
 
         $this->expectException(ProtocolException::class);
