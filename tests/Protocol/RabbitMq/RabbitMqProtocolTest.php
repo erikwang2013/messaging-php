@@ -114,6 +114,18 @@ final class RabbitMqProtocolTest extends TestCase
         self::assertNotNull($this->findMethod($methods, Protocol::CLASS_CONNECTION, Protocol::CONNECTION_CLOSE));
     }
 
+    public function test_server_advertised_frame_max_is_capped(): void
+    {
+        $driver = $this->createDriver($this->startServer('huge-frame-max'));
+        $driver->publish('orders', new Message('hello'));
+        $driver->close();
+
+        $methods = $this->decodeMethods($this->waitForFrames(2));
+        $tuneOk = $this->findMethod($methods, Protocol::CLASS_CONNECTION, Protocol::CONNECTION_TUNE_OK);
+        self::assertNotNull($tuneOk);
+        self::assertSame(67108864, $tuneOk['args']['frame_max']);
+    }
+
     public function test_reject_requeues_and_marks_redelivery(): void
     {
         $driver = $this->createDriver($this->startServer('normal'));

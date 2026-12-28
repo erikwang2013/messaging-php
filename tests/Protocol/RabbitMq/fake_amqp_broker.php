@@ -6,7 +6,7 @@ declare(strict_types=1);
  * Minimal scripted AMQP 0-9-1 server used by RabbitMqProtocolTest.
  *
  * Usage: php fake_amqp_broker.php <mode> <log-file>
- * Modes: normal, heartbeat, malformed, auth-error, oversized-body.
+ * Modes: normal, heartbeat, malformed, auth-error, oversized-body, huge-frame-max.
  *
  * Prints the listening port on stdout, accepts a single client and logs every
  * received frame as a base64 line to <log-file>.
@@ -131,7 +131,7 @@ $sendMethod(
     0,
     Protocol::CLASS_CONNECTION,
     Protocol::CONNECTION_TUNE,
-    Codec::short(2047) . Codec::long(131072) . Codec::short(60),
+    Codec::short(2047) . Codec::long($mode === 'huge-frame-max' ? 268435456 : 131072) . Codec::short(60),
 );
 
 $tuneOk = $readFrame();

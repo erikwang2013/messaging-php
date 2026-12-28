@@ -81,7 +81,7 @@ if ($message !== null) {
 - 协议头 `AMQP\x00\x00\x09\x01`；SASL PLAIN。
 - 帧类型：method（1）、header（2）、body（3）、heartbeat（8），帧尾 `0xCE`；短字符串、长字符串、字段表、bit、大端整数编解码。
 - 方法：`connection.start/start-ok`、`tune/tune-ok`、`open/open-ok`、`close/close-ok`、`blocked/unblocked`；`channel.open/open-ok/close/close-ok`；`queue.declare/declare-ok`；`basic.qos/qos-ok`、`basic.consume/consume-ok/cancel`、`basic.publish`、`basic.deliver`、`basic.ack`、`basic.nack`；`basic.return` 与 publisher confirm 的 `basic.ack/nack` 会被识别但不启用。
-- 内容帧按协商的 `frame-max` 自动分片；body 二进制安全。
+- 内容帧按协商的 `frame-max` 自动分片；body 二进制安全。协商的 `frame-max` 上限 64 MiB（服务端为 0 时用默认 128 KiB），字段表嵌套深度上限 32 层。
 - 心跳按 AMQP 规则协商：任一方为 0 即关闭，否则取二者最小值；空闲时发送心跳并忽略收到的空心跳帧。
 - TLS 使用 `tls://` 流，端口默认 5671，`tls_context` 透传 SSL 选项。
 

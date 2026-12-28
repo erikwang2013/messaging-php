@@ -147,6 +147,21 @@ final class PulsarDriverProtocolTest extends TestCase
         self::assertGreaterThanOrEqual(2, count($this->entries($server['log'], 'redirect')));
     }
 
+    public function test_lookup_redirect_rejects_a_transport_security_change(): void
+    {
+        $server = $this->startServer('redirect_tls_mismatch');
+        $driver = $this->driver($server['port']);
+
+        try {
+            $driver->publish(self::TOPIC, new Message('never sent'));
+            self::fail('Expected a ProtocolException for a changed transport scheme.');
+        } catch (ProtocolException $exception) {
+            self::assertStringContainsString('transport security', $exception->getMessage());
+        } finally {
+            $driver->close();
+        }
+    }
+
     public function test_lookup_error_is_mapped_to_protocol_exception(): void
     {
         $server = $this->startServer('lookup_error');

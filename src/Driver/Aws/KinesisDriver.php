@@ -313,14 +313,20 @@ final class KinesisDriver implements DriverInterface
     private function receivedMessage(string $stream, string $shard, array $record): ReceivedMessage
     {
         $encoded = $record['Data'] ?? null;
-        $body = is_string($encoded) ? base64_decode($encoded, true) : false;
+        if (!is_string($encoded)) {
+            throw new ProtocolException('Kinesis record is missing its base64 Data field.');
+        }
+        $body = base64_decode($encoded, true);
+        if ($body === false) {
+            throw new ProtocolException('Kinesis record Data is not valid base64.');
+        }
 
         $sequence = $record['SequenceNumber'] ?? null;
         $sequence = is_string($sequence) ? $sequence : null;
         $partitionKey = $record['PartitionKey'] ?? null;
 
         return new ReceivedMessage(
-            body: $body === false ? '' : $body,
+            body: $body,
             headers: [],
             id: $sequence,
             key: is_string($partitionKey) ? $partitionKey : null,

@@ -10,10 +10,13 @@ use Erikwang2013\Messaging\Contract\ReceiveOptions;
 use Erikwang2013\Messaging\Driver\Azure\ServiceBusDriver;
 use Erikwang2013\Messaging\Driver\Azure\ServiceBusFactory;
 use Erikwang2013\Messaging\Exception\AuthenticationException;
+use Erikwang2013\Messaging\Exception\ProtocolException;
 use Erikwang2013\Messaging\Exception\RequestException;
 use Erikwang2013\Messaging\Exception\UnsupportedFeatureException;
 use GuzzleHttp\Client;
 use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Promise\Create;
+use GuzzleHttp\Psr7\Response;
 use GuzzleHttp\Middleware;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
@@ -126,6 +129,54 @@ final class ServiceBusDriverTest extends TestCase
 
         self::assertSame('DELETE', $this->lastRequest()->getMethod());
         self::assertNull($driver->receive('orders', new ReceiveOptions(10)));
+    }
+
+    public function test_receive_rejects_a_settle_location_outside_the_configured_endpoint(): void
+    {
+        $locations = [
+            'https://evil.example/orders/messages/m-1/lock-1',
+            'https://example.servicebus.windows.net/other/messages/m-1/lock-1',
+            'https://example.servicebus.windows.net/orders/messages/../../other/messages/m-1/lock-1',
+            'https://example.servicebus.windows.net/orders/messages/m-1/lock-1?x=1',
+            'http://example.servicebus.windows.net/orders/messages/m-1/lock-1',
+            '/orders/messages/m-1/lock-1',
+        ];
+
+        foreach ($locations as $location) {
+            $requests = [];
+            $handler = static function (RequestInterface $request) use (&$requests, $location) {
+                $requests[] = $request;
+                $properties = json_encode(
+                    ['MessageId' => 'm-1', 'LockToken' => 'lock-1', 'DeliveryCount' => 1],
+                    JSON_THROW_ON_ERROR,
+                );
+
+                return Create::promiseFor(new Response(201, [
+                    'BrokerProperties' => $properties,
+                    'Location' => $location,
+                ], 'body'));
+            };
+
+            $driver = (new ServiceBusFactory())->create(ConnectionConfig::fromArray('azure', [
+                'driver' => 'azure-service-bus',
+                'endpoint' => self::ENDPOINT,
+                'queue' => 'orders',
+                'shared_access_key_name' => self::KEY_NAME,
+                'shared_access_key' => self::KEY,
+                'timeout' => 30.0,
+                'client' => new Client(['handler' => HandlerStack::create($handler)]),
+            ]));
+            self::assertInstanceOf(ServiceBusDriver::class, $driver);
+
+            try {
+                $driver->receive('orders', new ReceiveOptions(1000));
+                self::fail('Expected a ProtocolException for Location ' . $location);
+            } catch (ProtocolException $exception) {
+                self::assertStringContainsString('Location', $exception->getMessage());
+            }
+
+            self::assertCount(1, $requests, 'No request may be sent to the untrusted Location ' . $location);
+        }
     }
 
     public function test_receive_returns_null_on_no_content(): void

@@ -89,6 +89,20 @@ final class ProtobufTest extends TestCase
         Protobuf::decode("\x12\x05abc");
     }
 
+    public function test_overflowing_bytes_length_throws_instead_of_decoding_an_empty_field(): void
+    {
+        $this->expectException(ProtocolException::class);
+
+        Protobuf::decode("\x12" . str_repeat("\xff", 9) . "\x01");
+    }
+
+    public function test_varint_with_an_invalid_tenth_byte_throws(): void
+    {
+        $this->expectException(ProtocolException::class);
+
+        Protobuf::decode("\x08" . str_repeat("\xff", 9) . "\x7f");
+    }
+
     public function test_truncated_fixed_field_throws(): void
     {
         $this->expectException(ProtocolException::class);

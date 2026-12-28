@@ -7,6 +7,7 @@ namespace Erikwang2013\Messaging\Tests\Unit\Driver\Stomp;
 use Erikwang2013\Messaging\Driver\Stomp\FrameReader;
 use Erikwang2013\Messaging\Driver\Stomp\StompFrame;
 use Erikwang2013\Messaging\Exception\ConnectionException;
+use Erikwang2013\Messaging\Exception\ProtocolException;
 use PHPUnit\Framework\TestCase;
 
 final class FrameReaderTest extends TestCase
@@ -101,6 +102,17 @@ final class FrameReaderTest extends TestCase
         $this->expectException(ConnectionException::class);
 
         $reader->readFrame(0.05);
+    }
+
+    public function test_oversized_declared_content_length_is_rejected_before_buffering(): void
+    {
+        [$reader, $writer] = $this->reader();
+        fwrite($writer, "MESSAGE\ndestination:/queue/x\ncontent-length:99999999999999999999\n\npartial");
+
+        $this->expectException(ProtocolException::class);
+        $this->expectExceptionMessage('maximum frame size');
+
+        $reader->readFrame(1.0);
     }
 
     /**

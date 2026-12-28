@@ -184,6 +184,23 @@ final class KinesisDriverTest extends TestCase
         self::assertSame('Kinesis_20131202.GetShardIterator', $this->history[3]['request']->getHeaderLine('X-Amz-Target'));
     }
 
+    public function test_invalid_base64_record_data_raises_protocol_exception(): void
+    {
+        $driver = $this->driver([
+            self::jsonResponse(['Shards' => [['ShardId' => 'shard-0']]]),
+            self::jsonResponse(['ShardIterator' => 'it-1']),
+            self::jsonResponse([
+                'Records' => [['SequenceNumber' => 'seq-1', 'Data' => 'not-base64!!!', 'PartitionKey' => 'pk']],
+                'NextShardIterator' => 'it-2',
+            ]),
+        ]);
+
+        $this->expectException(ProtocolException::class);
+        $this->expectExceptionMessage('base64');
+
+        $driver->receive('events', new ReceiveOptions(200));
+    }
+
     public function test_stream_without_shards_raises_protocol_exception(): void
     {
         $driver = $this->driver([self::jsonResponse(['Shards' => []])]);

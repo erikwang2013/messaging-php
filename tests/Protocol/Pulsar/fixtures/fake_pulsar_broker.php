@@ -9,7 +9,7 @@ declare(strict_types=1);
  *
  * Prints the listening port on stdout. The driver opens one connection per
  * producer/consumer, so the broker multiplexes all clients with stream_select.
- * Scenarios: basic, redirect, lookup_error, send_error, malformed, partial.
+ * Scenarios: basic, redirect, redirect_tls_mismatch, lookup_error, send_error, malformed, partial.
  */
 
 require dirname(__DIR__, 4) . '/vendor/autoload.php';
@@ -213,6 +213,21 @@ final class FakePulsarBroker
                     'topic' => $topic,
                     'authoritative' => $authoritative,
                 ]);
+
+                if ($this->scenario === 'redirect_tls_mismatch' && $this->clients[$clientId]['server'] === 0) {
+                    $url = 'pulsar+ssl://127.0.0.1:6651';
+                    $this->log(['event' => 'redirect', 'url' => $url]);
+                    $this->send(
+                        $clientId,
+                        PulsarProtocol::COMMAND_LOOKUP_RESPONSE,
+                        Protobuf::stringField(1, $url)
+                        . Protobuf::varintField(3, PulsarProtocol::LOOKUP_REDIRECT)
+                        . Protobuf::varintField(4, $requestId)
+                        . Protobuf::boolField(5, true)
+                    );
+
+                    return;
+                }
 
                 if ($this->scenario === 'redirect' && $this->clients[$clientId]['server'] === 0) {
                     $this->log(['event' => 'redirect', 'url' => $this->secondaryUrl]);

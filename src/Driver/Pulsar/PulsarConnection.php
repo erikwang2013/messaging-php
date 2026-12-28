@@ -135,6 +135,12 @@ final class PulsarConnection
                 }
 
                 $next = PulsarEndpoint::fromUrl($url);
+                if ($next->tls() !== $endpoint->tls()) {
+                    throw new ProtocolException(sprintf(
+                        'Pulsar lookup redirect for [%s] cannot change transport security.',
+                        $topic,
+                    ));
+                }
                 $authoritative = true;
                 $logger?->debug('Pulsar lookup redirect.', ['topic' => $topic, 'broker' => $next->host() . ':' . $next->port()]);
 
