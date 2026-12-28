@@ -101,6 +101,14 @@ final class FrameReader
             return StompFrame::parse($headerBlock, $body);
         }
 
+        if ($contentLength > self::MAX_FRAME_BYTES - $bodyStart - 1) {
+            throw new ProtocolException(sprintf(
+                'STOMP frame content-length of %d bytes exceeds the maximum frame size of %d bytes.',
+                $contentLength,
+                self::MAX_FRAME_BYTES,
+            ));
+        }
+
         $end = $bodyStart + $contentLength;
         if (strlen($this->buffer) <= $end) {
             $this->assertWithinLimit();

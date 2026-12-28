@@ -20,6 +20,7 @@ final class Connection
     public const CHANNEL = 1;
 
     private const DEFAULT_FRAME_MAX = 131072;
+    private const MAX_FRAME_SIZE = 67108864;
     private const IDLE_SLICE = 60.0;
 
     private ?Socket $socket = null;
@@ -77,8 +78,15 @@ final class Connection
             $channelMax = (int) ($tune['channel_max'] ?? 0);
             $serverFrameMax = (int) ($tune['frame_max'] ?? 0);
             $serverHeartbeat = (int) ($tune['heartbeat'] ?? 0);
+            if ($serverFrameMax < 0) {
+                throw new ProtocolException(sprintf('RabbitMQ server advertised an invalid frame-max of %d.', $serverFrameMax));
+            }
 
-            $this->frameMax = $serverFrameMax > 0 ? $serverFrameMax : self::DEFAULT_FRAME_MAX;
+            // Cap the negotiated frame size: a hostile or broken server could
+            // otherwise make readFrameNow() allocate an arbitrarily large buffer.
+            $this->frameMax = $serverFrameMax > 0
+                ? min($serverFrameMax, self::MAX_FRAME_SIZE)
+                : self::DEFAULT_FRAME_MAX;
             // RabbitMQ treats a zero on either side as "heartbeats disabled".
             $this->heartbeatInterval = ($this->heartbeat <= 0 || $serverHeartbeat <= 0)
                 ? 0
@@ -86,7 +94,7 @@ final class Connection
 
             $this->writeMethod(Protocol::CLASS_CONNECTION, Protocol::CONNECTION_TUNE_OK, Protocol::connectionTuneOk(
                 $channelMax,
-                $serverFrameMax,
+                $this->frameMax,
                 $this->heartbeatInterval,
             ));
             $this->writeMethod(Protocol::CLASS_CONNECTION, Protocol::CONNECTION_OPEN, Protocol::connectionOpen($this->vhost));

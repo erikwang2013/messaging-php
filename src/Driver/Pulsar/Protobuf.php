@@ -95,7 +95,7 @@ final class Protobuf
 
                 case self::WIRE_BYTES:
                     [$size, $offset] = self::readVarint($data, $offset);
-                    if ($offset + $size > $length) {
+                    if ($size < 0 || $size > $length - $offset) {
                         throw new ProtocolException('Truncated protobuf length-delimited field.');
                     }
                     $fields[$field][] = substr($data, $offset, $size);
@@ -135,6 +135,9 @@ final class Protobuf
 
             $byte = ord($data[$offset]);
             $offset++;
+            if ($shift === 63 && $byte > 1) {
+                throw new ProtocolException('Protobuf varint is longer than 64 bits.');
+            }
             $value |= ($byte & 0x7f) << $shift;
 
             if (($byte & 0x80) === 0) {

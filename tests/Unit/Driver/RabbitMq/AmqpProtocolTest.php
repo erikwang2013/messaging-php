@@ -146,6 +146,30 @@ final class AmqpProtocolTest extends TestCase
         self::assertSame($table, $decoded);
     }
 
+    public function test_field_table_depth_limit_is_enforced_on_decode_and_encode(): void
+    {
+        $table = FieldTable::encode(['x' => 1]);
+        for ($i = 0; $i < 34; $i++) {
+            $entries = Codec::shortstr('n') . 'F' . $table;
+            $table = Codec::long(strlen($entries)) . $entries;
+        }
+
+        try {
+            (new Reader($table))->table();
+            self::fail('Expected a ProtocolException for an over-deep field table.');
+        } catch (ProtocolException $exception) {
+            self::assertStringContainsString('nesting depth', $exception->getMessage());
+        }
+
+        $nested = ['x' => 1];
+        for ($i = 0; $i < 34; $i++) {
+            $nested = ['n' => $nested];
+        }
+
+        $this->expectException(ProtocolException::class);
+        FieldTable::encode($nested);
+    }
+
     public function test_field_table_rejects_non_encodable_values(): void
     {
         $this->expectException(\InvalidArgumentException::class);

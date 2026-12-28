@@ -12,14 +12,28 @@ use Erikwang2013\Messaging\Exception\ProtocolException;
  */
 final class FieldTable
 {
+    private const MAX_DEPTH = 32;
+
     /**
      * @param array<string, mixed> $table
      */
     public static function encode(array $table): string
     {
+        return self::encodeTable($table, 0);
+    }
+
+    /**
+     * @param array<string, mixed> $table
+     */
+    private static function encodeTable(array $table, int $depth): string
+    {
+        if ($depth > self::MAX_DEPTH) {
+            throw new ProtocolException(sprintf('AMQP field table exceeds the maximum nesting depth of %d.', self::MAX_DEPTH));
+        }
+
         $entries = '';
         foreach ($table as $name => $value) {
-            $entries .= Codec::shortstr((string) $name) . self::encodeValue($value);
+            $entries .= Codec::shortstr((string) $name) . self::encodeValue($value, $depth);
         }
 
         return Codec::long(strlen($entries)) . $entries;
@@ -30,19 +44,35 @@ final class FieldTable
      */
     public static function decode(Reader $reader): array
     {
+        return self::decodeTable($reader, 0);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function decodeTable(Reader $reader, int $depth): array
+    {
+        if ($depth > self::MAX_DEPTH) {
+            throw new ProtocolException(sprintf('AMQP field table exceeds the maximum nesting depth of %d.', self::MAX_DEPTH));
+        }
+
         $entries = new Reader($reader->read($reader->long()));
         $table = [];
 
         while ($entries->remaining() > 0) {
             $name = $entries->shortstr();
-            $table[$name] = self::decodeValue($entries);
+            $table[$name] = self::decodeValue($entries, $depth);
         }
 
         return $table;
     }
 
-    private static function encodeValue(mixed $value): string
+    private static function encodeValue(mixed $value, int $depth): string
     {
+        if ($depth > self::MAX_DEPTH) {
+            throw new ProtocolException(sprintf('AMQP field table exceeds the maximum nesting depth of %d.', self::MAX_DEPTH));
+        }
+
         if ($value === null) {
             return 'V';
         }
@@ -71,13 +101,13 @@ final class FieldTable
             if (self::isList($value)) {
                 $items = '';
                 foreach ($value as $item) {
-                    $items .= self::encodeValue($item);
+                    $items .= self::encodeValue($item, $depth + 1);
                 }
 
                 return 'A' . Codec::long(strlen($items)) . $items;
             }
 
-            return 'F' . self::encode($value);
+            return 'F' . self::encodeTable($value, $depth + 1);
         }
 
         throw new \InvalidArgumentException(sprintf(
@@ -86,8 +116,12 @@ final class FieldTable
         ));
     }
 
-    private static function decodeValue(Reader $reader): mixed
+    private static function decodeValue(Reader $reader, int $depth): mixed
     {
+        if ($depth > self::MAX_DEPTH) {
+            throw new ProtocolException(sprintf('AMQP field table exceeds the maximum nesting depth of %d.', self::MAX_DEPTH));
+        }
+
         $type = $reader->read(1);
 
         switch ($type) {
@@ -130,14 +164,14 @@ final class FieldTable
                 $items = new Reader($reader->read($reader->long()));
                 $list = [];
                 while ($items->remaining() > 0) {
-                    $list[] = self::decodeValue($items);
+                    $list[] = self::decodeValue($items, $depth + 1);
                 }
 
                 return $list;
             case 'T':
                 return $reader->longlong();
             case 'F':
-                return self::decode($reader);
+                return self::decodeTable($reader, $depth + 1);
             case 'V':
                 return null;
             default:

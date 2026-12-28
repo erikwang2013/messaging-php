@@ -198,7 +198,7 @@ final class ServiceBusDriver implements DriverInterface
 
         $location = $response->getHeaderLine('Location');
         $settleUri = $location !== ''
-            ? $location
+            ? $this->resolveSettleUri($location, $entity)
             : $this->endpoint . '/' . $entity . '/messages/' . rawurlencode($reference) . '/' . rawurlencode($lockToken);
 
         $deliveryCount = $properties['DeliveryCount'] ?? null;
@@ -437,6 +437,55 @@ final class ServiceBusDriver implements DriverInterface
     private function settle(string $operation, string $method, string $uri, string $resource): void
     {
         $this->request($operation, $method, $uri, $resource, [], '');
+    }
+
+    /**
+     * The broker may return any Location for a locked message; only trust it
+     * when it stays on the configured endpoint and entity path so the SAS
+     * Authorization header is never sent to a foreign host.
+     */
+    private function resolveSettleUri(string $location, string $entity): string
+    {
+        if (preg_match('/[\x00-\x20\x7f]/', $location) === 1) {
+            throw new ProtocolException('Azure Service Bus Location header contains invalid characters.');
+        }
+
+        $parts = parse_url($location);
+        if ($parts === false || !isset($parts['scheme'], $parts['host']) || isset($parts['user']) || isset($parts['pass']) || isset($parts['query']) || isset($parts['fragment'])) {
+            throw new ProtocolException(sprintf('Azure Service Bus Location header [%s] is not a safe absolute URL.', $location));
+        }
+
+        $endpoint = parse_url($this->endpoint);
+        if ($endpoint === false || !isset($endpoint['scheme'], $endpoint['host'])) {
+            throw new ProtocolException('Azure Service Bus endpoint is not an absolute URL.');
+        }
+
+        $scheme = strtolower($parts['scheme']);
+        $endpointScheme = strtolower($endpoint['scheme']);
+        $host = strtolower($parts['host']);
+        $endpointHost = strtolower($endpoint['host']);
+        $port = $parts['port'] ?? ($scheme === 'https' ? 443 : 80);
+        $endpointPort = $endpoint['port'] ?? ($endpointScheme === 'https' ? 443 : 80);
+
+        if ($scheme !== $endpointScheme || $host !== $endpointHost || $port !== $endpointPort) {
+            throw new ProtocolException(sprintf(
+                'Azure Service Bus Location header [%s] does not match the configured endpoint.',
+                $location,
+            ));
+        }
+
+        $basePath = rtrim($endpoint['path'] ?? '', '/');
+        $prefix = $basePath . '/' . $entity . '/messages/';
+        $path = $parts['path'] ?? '';
+        if (!str_starts_with($path, $prefix) || strlen($path) <= strlen($prefix) || str_contains($path, '/../')) {
+            throw new ProtocolException(sprintf(
+                'Azure Service Bus Location header [%s] does not point at a message of entity [%s].',
+                $location,
+                $entity,
+            ));
+        }
+
+        return $location;
     }
 
     /**
