@@ -104,6 +104,34 @@ final class StompFrameTest extends TestCase
         StompFrame::contentLength("SEND\ncontent-length:abc");
     }
 
+    public function test_encode_rejects_nul_in_header_name(): void
+    {
+        $this->expectException(ProtocolException::class);
+
+        StompFrame::encode(new StompFrame('SEND', ["x\x00y" => 'value']));
+    }
+
+    public function test_encode_rejects_nul_in_escaped_header_value(): void
+    {
+        $this->expectException(ProtocolException::class);
+
+        StompFrame::encode(new StompFrame('SEND', ['x' => "a\x00b"]));
+    }
+
+    public function test_encode_rejects_line_breaks_in_unescaped_connect_headers(): void
+    {
+        $this->expectException(ProtocolException::class);
+
+        StompFrame::encode(new StompFrame('STOMP', ['passcode' => "a\r\nx:y"]));
+    }
+
+    public function test_encode_rejects_nul_in_unescaped_connect_headers(): void
+    {
+        $this->expectException(ProtocolException::class);
+
+        StompFrame::encode(new StompFrame('CONNECT', ['login' => "a\x00b"]));
+    }
+
     public function test_decode_rejects_missing_nul_terminator(): void
     {
         $this->expectException(ProtocolException::class);

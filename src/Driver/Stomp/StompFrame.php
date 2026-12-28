@@ -52,8 +52,12 @@ final class StompFrame
         $escape = !in_array($frame->command, self::UNESCAPED_COMMANDS, true);
         $lines = [$frame->command];
         foreach ($headers as $name => $value) {
-            if ($name === '' || preg_match('/[\r\n:]/', $name) === 1) {
+            if ($name === '' || preg_match('/[\r\n:\x00]/', $name) === 1) {
                 throw new ProtocolException(sprintf('Invalid STOMP header name [%s].', $name));
+            }
+
+            if (str_contains($value, "\x00") || (!$escape && preg_match('/[\r\n\x00]/', $value) === 1)) {
+                throw new ProtocolException(sprintf('Invalid STOMP header value for [%s].', $name));
             }
 
             $lines[] = $name . ':' . ($escape ? self::escapeHeader($value) : $value);
