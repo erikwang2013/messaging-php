@@ -13,6 +13,7 @@ declare(strict_types=1);
  *   split-frame   sends a frame header, pauses, then the size and body
  *   bad-greeting  answers the greeting with 64 zero bytes
  *   bad-frame     sends a frame with reserved flags after the subscription
+ *   too-many-frames sends a multipart message with too many frames
  *   wrong-type    completes READY with a peer socket type that cannot connect
  *   silent        accepts the connection and never answers
  *   no-ready      sends a data frame where the READY command is expected
@@ -70,6 +71,16 @@ if ($mode === 'multipart') {
     $subscription = readFrameBlocking($first);
     $topic = substr($subscription['body'], 1);
     writeAll($first, zmtpFrame(0x01, $topic . 'hel') . zmtpFrame(0x00, 'lo'));
+    hold($first);
+}
+
+if ($mode === 'too-many-frames') {
+    readFrameBlocking($first);
+    $frames = '';
+    for ($i = 0; $i < 1024; $i++) {
+        $frames .= zmtpFrame(0x01, '');
+    }
+    writeAll($first, $frames . zmtpFrame(0x00, ''));
     hold($first);
 }
 

@@ -112,6 +112,16 @@ final class ZeroMqDriverProtocolTest extends TestCase
         $driver->receive('proto.big', new ReceiveOptions(1000));
     }
 
+    public function test_multipart_message_with_too_many_frames_is_rejected(): void
+    {
+        $driver = $this->driver($this->startPeer('too-many-frames'));
+
+        $this->expectException(ProtocolException::class);
+        $this->expectExceptionMessage('1024-frame limit');
+
+        $driver->receive('proto.many', new ReceiveOptions(1000));
+    }
+
     public function test_timeout_mid_frame_resumes_without_losing_the_stream(): void
     {
         $driver = $this->driver($this->startPeer('split-frame'));

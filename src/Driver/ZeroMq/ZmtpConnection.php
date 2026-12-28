@@ -20,12 +20,15 @@ final class ZmtpConnection
 {
     /** Upper bound on a single frame, to avoid huge allocations from a hostile peer. */
     private const MAX_FRAME_BYTES = 64 * 1024 * 1024;
+    private const MAX_MESSAGE_BYTES = 64 * 1024 * 1024;
+    private const MAX_MESSAGE_FRAMES = 1024;
 
     private Socket $socket;
     private string $readBuffer = '';
 
     /** @var list<string> frames of a multipart message still being read */
     private array $pendingFrames = [];
+    private int $pendingBytes = 0;
 
     private function __construct(Socket $socket)
     {
@@ -94,7 +97,7 @@ final class ZmtpConnection
     /**
      * @return array{flags: int, body: string}
      */
-    private function readFrame(): array
+    private function readFrame(int $maxBytes = self::MAX_FRAME_BYTES): array
     {
         $this->fill(2);
         $flags = ord($this->readBuffer[0]);
@@ -124,6 +127,13 @@ final class ZmtpConnection
             ));
         }
 
+        if ($size > $maxBytes) {
+            throw new ProtocolException(sprintf(
+                'ZMTP multipart message exceeds the %d-byte limit.',
+                self::MAX_MESSAGE_BYTES,
+            ));
+        }
+
         $this->fill($offset + $size);
         $body = substr($this->readBuffer, $offset, $size);
         $this->readBuffer = substr($this->readBuffer, $offset + $size);
@@ -148,19 +158,34 @@ final class ZmtpConnection
     public function receiveMessage(): array
     {
         while (true) {
-            $frame = $this->readFrame();
+            if (count($this->pendingFrames) >= self::MAX_MESSAGE_FRAMES) {
+                $this->resetPending();
+                throw new ProtocolException(sprintf(
+                    'ZMTP multipart message exceeds the %d-frame limit.',
+                    self::MAX_MESSAGE_FRAMES,
+                ));
+            }
+
+            $frame = $this->readFrame(self::MAX_MESSAGE_BYTES - $this->pendingBytes);
             if (($frame['flags'] & ZmtpProtocol::FLAG_COMMAND) !== 0) {
                 throw new ProtocolException('Unexpected ZMTP command frame while reading a message.');
             }
 
+            $this->pendingBytes += strlen($frame['body']);
             $this->pendingFrames[] = $frame['body'];
             if (($frame['flags'] & ZmtpProtocol::FLAG_MORE) === 0) {
                 $frames = $this->pendingFrames;
-                $this->pendingFrames = [];
+                $this->resetPending();
 
                 return $frames;
             }
         }
+    }
+
+    private function resetPending(): void
+    {
+        $this->pendingFrames = [];
+        $this->pendingBytes = 0;
     }
 
     public function setReadTimeout(float $seconds): void
@@ -192,6 +217,10 @@ final class ZmtpConnection
 
     private function fill(int $length): void
     {
+        if (strlen($this->readBuffer) >= $length) {
+            return;
+        }
+
         $stream = $this->socket->stream();
 
         while (strlen($this->readBuffer) < $length) {
