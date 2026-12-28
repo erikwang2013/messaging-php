@@ -1653,7 +1653,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
         <div class="stats reveal" style="--delay:190ms">
           <div class="stat"><strong>20</strong><span>Systems covered</span></div>
           <div class="stat"><strong>20</strong><span>Drivers implemented</span></div>
-          <div class="stat"><strong>v1.8.1</strong><span>Current version</span></div>
+          <div class="stat"><strong>v1.9.3</strong><span>Current version</span></div>
         </div>
       </div>
       <div class="about-pet reveal" style="--delay:110ms">
@@ -1716,27 +1716,27 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
     <div class="wrap">
       <div class="section-head reveal">
         <h2 id="iterations-title">How the features grew</h2>
-        <p>Four recent driver milestones, from P2 to P5.</p>
+        <p>Four recent release milestones.</p>
       </div>
       <div class="timeline">
       <div class="milestone reveal" style="--delay:0ms">
-        <div class="milestone-ver">v1.8.0<time datetime="2026-10-30">2026-10-30</time></div>
-        <div><h3>Audit fixes and real brokers</h3><p>RocketMQ heartbeat/offsets, Manager reconnect, Pulsar compatibility and CI hardening.</p></div>
+        <div class="milestone-ver">v1.9.2<time datetime="2026-12-29">2026-12-29</time></div>
+        <div><h3>Security hardening</h3><p>Kafka parsing and gzip, Redis RESP, ZeroMQ multipart, RabbitMQ bodies, STOMP headers and Azure delay rounding.</p></div>
         <img class="milestone-pet" src="assets/img/pet/expressions/knocking.svg" width="360" height="360" alt="" aria-hidden="true" loading="lazy" decoding="async">
       </div>
       <div class="milestone reveal" style="--delay:60ms">
-        <div class="milestone-ver">v1.7.0<time datetime="2026-10-30">2026-10-30</time></div>
-        <div><h3>Automatic framework registration</h3><p>Each framework registers the package through its native Composer rules.</p></div>
+        <div class="milestone-ver">v1.9.0<time datetime="2026-10-30">2026-10-30</time></div>
+        <div><h3>Native framework auto-registration</h3><p>Each framework discovers and loads config through its native Composer mechanism, with no plugin or manual copy step.</p></div>
         <img class="milestone-pet" src="assets/img/pet/expressions/pleasing.svg" width="360" height="360" alt="" aria-hidden="true" loading="lazy" decoding="async">
       </div>
       <div class="milestone reveal" style="--delay:120ms">
-        <div class="milestone-ver">v1.6.0<time datetime="2026-10-30">2026-10-30</time></div>
-        <div><h3>All 20 driver names implemented</h3><p>Pulsar and RocketMQ complete the full 20-system coverage.</p></div>
+        <div class="milestone-ver">v1.8.0<time datetime="2026-10-30">2026-10-30</time></div>
+        <div><h3>Audit fixes and real brokers</h3><p>RocketMQ heartbeat/offsets, Manager reconnect, Pulsar compatibility and CI hardening.</p></div>
         <img class="milestone-pet" src="assets/img/pet/expressions/joy.svg" width="360" height="360" alt="" aria-hidden="true" loading="lazy" decoding="async">
       </div>
       <div class="milestone reveal" style="--delay:180ms">
-        <div class="milestone-ver">v1.5.0<time datetime="2026-10-30">2026-10-30</time></div>
-        <div><h3>Kafka family drivers</h3><p>Kafka, Redpanda, AutoMQ, Confluent and Event Hubs share one protocol stack.</p></div>
+        <div class="milestone-ver">v1.7.0<time datetime="2026-10-30">2026-10-30</time></div>
+        <div><h3>Framework config auto-copy</h3><p>Composer plugin copies default config per framework without overwriting existing files.</p></div>
         <img class="milestone-pet" src="assets/img/pet/expressions/smile.svg" width="360" height="360" alt="" aria-hidden="true" loading="lazy" decoding="async">
       </div>
       </div>
@@ -1748,10 +1748,30 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
       <div class="versions-intro reveal">
         <h2 id="versions-title">Changelog</h2>
         <p>Recent releases; the full list is on GitHub Releases.</p>
-        <span class="latest-badge"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-check"></use></svg> Latest v1.8.1</span>
+        <span class="latest-badge"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-check"></use></svg> Latest v1.9.3</span>
         <a class="btn btn-secondary" href="https://github.com/erikwang2013/messaging-php/releases" target="_blank" rel="noopener">All versions <svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"></use></svg></a>
       </div>
       <div class="release-list reveal" style="--delay:90ms">
+        <div class="release">
+          <div><span class="release-ver">v1.9.3</span><span class="release-date">2026-12-29</span></div>
+          <div class="release-body"><p>Keeps the ZMTP reflection test compatible with PHP 8.0.</p></div>
+          <a href="https://github.com/erikwang2013/messaging-php/releases/tag/v1.9.3" target="_blank" rel="noopener" aria-label="v1.9.3 release page"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"></use></svg></a>
+        </div>
+        <div class="release">
+          <div><span class="release-ver">v1.9.2</span><span class="release-date">2026-12-29</span></div>
+          <div class="release-body"><p>Security hardening: Kafka parsing and gzip, Redis RESP, ZeroMQ multipart, RabbitMQ bodies, STOMP headers and Azure delay rounding.</p></div>
+          <a href="https://github.com/erikwang2013/messaging-php/releases/tag/v1.9.2" target="_blank" rel="noopener" aria-label="v1.9.2 release page"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"></use></svg></a>
+        </div>
+        <div class="release">
+          <div><span class="release-ver">v1.9.1</span><span class="release-date">2026-11-05</span></div>
+          <div class="release-body"><p>Caps NATS/Beanstalkd/ZeroMQ frames at 64 MiB, fixes ZMTP long frames and pins SQS queue URLs; removes dead code and commercial fonts.</p></div>
+          <a href="https://github.com/erikwang2013/messaging-php/releases/tag/v1.9.1" target="_blank" rel="noopener" aria-label="v1.9.1 release page"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"></use></svg></a>
+        </div>
+        <div class="release">
+          <div><span class="release-ver">v1.9.0</span><span class="release-date">2026-10-30</span></div>
+          <div class="release-body"><p>Native Composer auto-registration and config loading per framework, with no plugin or manual copy step.</p></div>
+          <a href="https://github.com/erikwang2013/messaging-php/releases/tag/v1.9.0" target="_blank" rel="noopener" aria-label="v1.9.0 release page"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"></use></svg></a>
+        </div>
         <div class="release">
           <div><span class="release-ver">v1.8.1</span><span class="release-date">2026-10-30</span></div>
           <div class="release-body"><p>Documentation, diagrams and animated pet refresh.</p></div>
@@ -1761,6 +1781,11 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
           <div><span class="release-ver">v1.8.0</span><span class="release-date">2026-10-30</span></div>
           <div class="release-body"><p>Audit fixes, real Pulsar compatibility and CI hardening.</p></div>
           <a href="https://github.com/erikwang2013/messaging-php/releases/tag/v1.8.0" target="_blank" rel="noopener" aria-label="v1.8.0 release page"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"></use></svg></a>
+        </div>
+        <div class="release">
+          <div><span class="release-ver">v1.7.1</span><span class="release-date">2026-10-30</span></div>
+          <div class="release-body"><p>Adds plugin-optional so Composer installs continue when plugins are not allowed.</p></div>
+          <a href="https://github.com/erikwang2013/messaging-php/releases/tag/v1.7.1" target="_blank" rel="noopener" aria-label="v1.7.1 release page"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"></use></svg></a>
         </div>
         <div class="release">
           <div><span class="release-ver">v1.7.0</span><span class="release-date">2026-10-30</span></div>
@@ -1786,31 +1811,6 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
           <div><span class="release-ver">v1.4.0</span><span class="release-date">2026-10-30</span></div>
           <div class="release-body"><p>P3: RabbitMQ and ZeroMQ added; 13 total.</p></div>
           <a href="https://github.com/erikwang2013/messaging-php/releases/tag/v1.4.0" target="_blank" rel="noopener" aria-label="v1.4.0 release page"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"></use></svg></a>
-        </div>
-        <div class="release">
-          <div><span class="release-ver">v1.3.0</span><span class="release-date">2026-10-30</span></div>
-          <div class="release-body"><p>Added AWS, GCP and Azure cloud drivers, bringing the total to 11.</p></div>
-          <a href="https://github.com/erikwang2013/messaging-php/releases/tag/v1.3.0" target="_blank" rel="noopener" aria-label="v1.3.0 release page"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"></use></svg></a>
-        </div>
-        <div class="release">
-          <div><span class="release-ver">v1.2.0</span><span class="release-date">2026-10-29</span></div>
-          <div class="release-body"><p>Added PHP framework integrations and driver documentation.</p></div>
-          <a href="https://github.com/erikwang2013/messaging-php/releases/tag/v1.2.0" target="_blank" rel="noopener" aria-label="v1.2.0 release page"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"></use></svg></a>
-        </div>
-        <div class="release">
-          <div><span class="release-ver">v1.1.0</span><span class="release-date">2026-10-29</span></div>
-          <div class="release-body"><p>Implemented P1 drivers: beanstalkd, redis, nsq, stomp and nats.</p></div>
-          <a href="https://github.com/erikwang2013/messaging-php/releases/tag/v1.1.0" target="_blank" rel="noopener" aria-label="v1.1.0 release page"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"></use></svg></a>
-        </div>
-        <div class="release">
-          <div><span class="release-ver">v1.0.1</span><span class="release-date">2026-10-29</span></div>
-          <div class="release-body"><p>Fixed empty test directories being dropped in CI.</p></div>
-          <a href="https://github.com/erikwang2013/messaging-php/releases/tag/v1.0.1" target="_blank" rel="noopener" aria-label="v1.0.1 release page"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"></use></svg></a>
-        </div>
-        <div class="release">
-          <div><span class="release-ver">v1.0.0</span><span class="release-date">2026-10-29</span></div>
-          <div class="release-body"><p>Initial release: core API and driver contracts.</p></div>
-          <a href="https://github.com/erikwang2013/messaging-php/releases/tag/v1.0.0" target="_blank" rel="noopener" aria-label="v1.0.0 release page"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"></use></svg></a>
         </div>
       </div>
     </div>
