@@ -61,7 +61,7 @@ ActiveMQ Classic 把 STOMP `NACK` 当作 poison ACK：STOMP `SEND` 默认发布�
 
 - STOMP 1.2 帧：`COMMAND\nheader:value\n\n<body>\0`；header 按规范转义（`\\`、`\n`、`\r`、`\c`、`:`），CONNECT/STOMP/CONNECTED 帧不转义。接受 CRLF。
 - 帧编码校验：header 名/值中的 NUL 字节，以及未转义帧 header 中的 CR/LF/NUL 会在编码时抛 `ProtocolException`，防止 header 注入。
-- 非空 body 自动写 `content-length`，二进制 body（含 NUL）安全往返。
+- 非空 body 自动写 `content-length`，二进制 body（含 NUL）安全往返。接收帧声明的 `content-length` 超出 64 MiB 帧上限时，在读取 body 前抛 `ProtocolException`。
 - 握手：`STOMP` + `accept-version:1.2`、`host`、`login`/`passcode`、`heart-beat:0,0`（关闭心跳）。CONNECT ERROR 抛 `AuthenticationException`；版本协商失败抛 `ProtocolException`。
 - 发布：`SEND` + `destination` + 自定义 header；`Message::key` 写入 `correlation-id`。`PublishResult::id` 是客户端生成的 32 位十六进制 id，同时写入 `x-messaging-id`；broker 不提供同步发布回执。
 - 消费：每个目标保持一个持久 `SUBSCRIBE`（`id: sub-N`、`ack:client-individual`）；一次 `receive()` 只返回该目标的消息，其它目标的 MESSAGE 帧按目标缓冲复用。

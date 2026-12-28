@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-labelledby="feat-title feat-desc">
   <title id="feat-title">messaging-php 功能设计</title>
-  <desc id="feat-desc">六个能力面：统一 API、能力模型、驱动注册表（20 个驱动名 / 13 套协议栈）、纯 PHP 传输、框架集成与 Composer 自动注册、761 个测试与 CI 矩阵。</desc>
+  <desc id="feat-desc">六个能力面：统一 API、能力模型、驱动注册表（20 个驱动名 / 13 套协议栈）、纯 PHP 传输、框架集成与 Composer 自动注册、769 个测试与 CI 矩阵。</desc>
   <style>
     text{font-family:system-ui,'Noto Sans SC','Source Han Sans SC',sans-serif;fill:#14213D}
     .title{font-size:22px;font-weight:700}
@@ -95,9 +95,9 @@
   <circle cx="670" cy="325" r="12" fill="#FEF3C7" stroke="#D97706" stroke-width="1.2"/>
   <text class="num ctr" x="670" y="329" style="fill:#B45309">6</text>
   <text class="ct" x="692" y="321">测试体系</text>
-  <text class="ce" x="692" y="336">761 tests · 2777 assertions</text>
+  <text class="ce" x="692" y="336">769 tests · 2815 assertions</text>
   <line x1="668" y1="350" x2="892" y2="350" stroke="#E2E8F0" stroke-width="1"/>
-  <text class="b" x="668" y="370">· 761 tests · 2777 assertions</text>
+  <text class="b" x="668" y="370">· 769 tests · 2815 assertions</text>
   <text class="b" x="668" y="390">· 单元 · 假 broker 协议 · 契约测试</text>
   <text class="b" x="668" y="410">· Docker Compose 集成测试</text>
   <text class="b" x="668" y="430">· CI 矩阵 PHP 8.0–8.5（PHPUnit 9.6/10）</text>

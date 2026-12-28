@@ -1791,7 +1791,7 @@ $message?-&gt;ack();
 <ul>
 <li>STOMP 1.2 帧：<code>COMMAND\nheader:value\n\n&lt;body&gt;\0</code>；header 按规范转义（<code>\\</code>、<code>\n</code>、<code>\r</code>、<code>\c</code>、<code>:</code>），CONNECT/STOMP/CONNECTED 帧不转义。接受 CRLF。</li>
 <li>帧编码校验：header 名/值中的 NUL 字节，以及未转义帧 header 中的 CR/LF/NUL 会在编码时抛 <code>ProtocolException</code>，防止 header 注入。</li>
-<li>非空 body 自动写 <code>content-length</code>，二进制 body（含 NUL）安全往返。</li>
+<li>非空 body 自动写 <code>content-length</code>，二进制 body（含 NUL）安全往返。接收帧声明的 <code>content-length</code> 超出 64 MiB 帧上限时，在读取 body 前抛 <code>ProtocolException</code>。</li>
 <li>握手：<code>STOMP</code> + <code>accept-version:1.2</code>、<code>host</code>、<code>login</code>/<code>passcode</code>、<code>heart-beat:0,0</code>（关闭心跳）。CONNECT ERROR 抛 <code>AuthenticationException</code>；版本协商失败抛 <code>ProtocolException</code>。</li>
 <li>发布：<code>SEND</code> + <code>destination</code> + 自定义 header；<code>Message::key</code> 写入 <code>correlation-id</code>。<code>PublishResult::id</code> 是客户端生成的 32 位十六进制 id，同时写入 <code>x-messaging-id</code>；broker 不提供同步发布回执。</li>
 <li>消费：每个目标保持一个持久 <code>SUBSCRIBE</code>（<code>id: sub-N</code>、<code>ack:client-individual</code>）；一次 <code>receive()</code> 只返回该目标的消息，其它目标的 MESSAGE 帧按目标缓冲复用。</li>
@@ -1954,7 +1954,7 @@ $message?-&gt;ack();
 <ul>
 <li>STOMP 1.2 帧：<code>COMMAND\nheader:value\n\n&lt;body&gt;\0</code>；header 按规范转义（<code>\\</code>、<code>\n</code>、<code>\r</code>、<code>\c</code>、<code>:</code>），CONNECT/STOMP/CONNECTED 帧不转义。接受 CRLF。</li>
 <li>帧编码校验：header 名/值中的 NUL 字节，以及未转义帧 header 中的 CR/LF/NUL 会在编码时抛 <code>ProtocolException</code>，防止 header 注入。</li>
-<li>非空 body 自动写 <code>content-length</code>，二进制 body（含 NUL）安全往返。</li>
+<li>非空 body 自动写 <code>content-length</code>，二进制 body（含 NUL）安全往返。接收帧声明的 <code>content-length</code> 超出 64 MiB 帧上限时，在读取 body 前抛 <code>ProtocolException</code>。</li>
 <li>握手：<code>STOMP</code> + <code>accept-version:1.2</code>、<code>host</code>、<code>login</code>/<code>passcode</code>、<code>heart-beat:0,0</code>（关闭心跳）。CONNECT ERROR 抛 <code>AuthenticationException</code>；版本协商失败抛 <code>ProtocolException</code>。</li>
 <li>发布：<code>SEND</code> + <code>destination</code> + 自定义 header；<code>Message::key</code> 写入 <code>correlation-id</code>。<code>PublishResult::id</code> 是客户端生成的 32 位十六进制 id，同时写入 <code>x-messaging-id</code>。</li>
 <li>延迟：<code>Message::delayMs &gt; 0</code> 时写 <code>AMQ_SCHEDULED_DELAY</code>（相对毫秒）。</li>
@@ -2784,12 +2784,12 @@ while ($message = $conn-&gt;receive('orders', new ReceiveOptions(5000))) {
 <tr>
 <td>ack（complete）</td>
 <td><code>DELETE</code></td>
-<td>peek-lock 响应 <code>Location</code> 头原样地址</td>
+<td>peek-lock 响应 <code>Location</code> 头地址（须指向配置 endpoint 下同一实体）</td>
 </tr>
 <tr>
 <td>reject(true)（abandon）</td>
 <td><code>PUT</code></td>
-<td>peek-lock 响应 <code>Location</code> 头原样地址</td>
+<td>peek-lock 响应 <code>Location</code> 头地址（同上校验）</td>
 </tr>
 <tr>
 <td>reject(false)（丢弃）</td>
@@ -2804,7 +2804,8 @@ while ($message = $conn-&gt;receive('orders', new ReceiveOptions(5000))) {
 <li>接收：<code>201</code> 返回消息和 <code>BrokerProperties</code>（含 <code>MessageId</code>、<code>LockToken</code>、<code>DeliveryCount</code>、
   <code>SequenceNumber</code> 等）；<code>204</code> 表示等待超时，<code>receive()</code> 返回 <code>null</code>。
   <code>timeoutMs</code> 向上取整为秒，最小 1 秒；<code>timeoutMs = 0</code> 使用配置的 <code>timeout</code>（默认 30 秒）。</li>
-<li>驱动优先使用响应 <code>Location</code> 头完成 settle；缺失时才用 <code>MessageId/SequenceNumber</code> + <code>LockToken</code> 拼路径。</li>
+<li>驱动优先使用响应 <code>Location</code> 头完成 settle；缺失时才用 <code>MessageId/SequenceNumber</code> + <code>LockToken</code> 拼路径。
+  <code>Location</code> 必须是配置 endpoint 同源、同实体 <code>/messages/</code> 路径的绝对 URL，且不得带查询串、片段或路径穿越；否则抛 <code>ProtocolException</code>，避免把 SAS 凭据发往第三方或跨实体操作。</li>
 </ul>
 <h4>BrokerProperties 与 headers</h4>
 <div class="docs-table-wrap"><table class="docs-table">
@@ -3296,7 +3297,7 @@ $conn = $manager-&gt;connection('kinesis');
   （含 <code>ErrorCode</code> / <code>ErrorMessage</code>），并记录 warning 日志。</li>
 <li>接收：<code>ListShards</code> 获取分片，首次从 <code>TRIM_HORIZON</code>（或已有 checkpoint 的
   <code>AFTER_SEQUENCE_NUMBER</code>）取 <code>GetShardIterator</code>，<code>GetRecords</code> 每批最多 100 条并缓冲。
-  一次 <code>receive()</code> 返回一条；缓冲区为空时按 <code>timeoutMs</code> 轮询。</li>
+  一次 <code>receive()</code> 返回一条；缓冲区为空时按 <code>timeoutMs</code> 轮询。记录 <code>Data</code> 缺失或不是合法 base64 时抛 <code>ProtocolException</code>。</li>
 <li><code>ReceivedMessage::id()</code> 为序列号，<code>key()</code> 为 <code>PartitionKey</code>，<code>attempts()</code> 恒为 1。</li>
 <li><code>ack()</code> 将 <code>[流, 分片, 序列号]</code> 写入内存游标并调用 <code>checkpoint</code> 回调；同一分片后续从该序列号之后读取。</li>
 <li>迭代器过期（<code>ExpiredIteratorException</code>）时自动按当前 checkpoint 重建；<code>NextShardIterator</code> 为空表示
@@ -3715,7 +3716,7 @@ if ($message !== null) {
 <li>协议头 <code>AMQP\x00\x00\x09\x01</code>；SASL PLAIN。</li>
 <li>帧类型：method（1）、header（2）、body（3）、heartbeat（8），帧尾 <code>0xCE</code>；短字符串、长字符串、字段表、bit、大端整数编解码。</li>
 <li>方法：<code>connection.start/start-ok</code>、<code>tune/tune-ok</code>、<code>open/open-ok</code>、<code>close/close-ok</code>、<code>blocked/unblocked</code>；<code>channel.open/open-ok/close/close-ok</code>；<code>queue.declare/declare-ok</code>；<code>basic.qos/qos-ok</code>、<code>basic.consume/consume-ok/cancel</code>、<code>basic.publish</code>、<code>basic.deliver</code>、<code>basic.ack</code>、<code>basic.nack</code>；<code>basic.return</code> 与 publisher confirm 的 <code>basic.ack/nack</code> 会被识别但不启用。</li>
-<li>内容帧按协商的 <code>frame-max</code> 自动分片；body 二进制安全。</li>
+<li>内容帧按协商的 <code>frame-max</code> 自动分片；body 二进制安全。协商的 <code>frame-max</code> 上限 64 MiB（服务端为 0 时用默认 128 KiB），字段表嵌套深度上限 32 层。</li>
 <li>心跳按 AMQP 规则协商：任一方为 0 即关闭，否则取二者最小值；空闲时发送心跳并忽略收到的空心跳帧。</li>
 <li>TLS 使用 <code>tls://</code> 流，端口默认 5671，<code>tls_context</code> 透传 SSL 选项。</li>
 </ul>
@@ -4252,8 +4253,8 @@ $conn = $manager-&gt;connection('pulsar');
 <p>Header 值会统一转为字符串：<code>bool</code> → <code>'true'</code>/<code>'false'</code>，<code>null</code> → <code>''</code>，数组/对象 → JSON，其余标量按 PHP 字符串转换。不支持的类型直接抛 <code>UnsupportedFeatureException</code>，不会静默丢弃 header 或 key。</p>
 <h3>协议范围</h3>
 <ul>
-<li>帧格式：4 字节大端 <code>totalSize</code> + 4 字节大端 <code>commandSize</code> + protobuf <code>BaseCommand</code>（+ 可选 payload）</li>
-<li>命令：<code>Connect</code>/<code>Connected</code>、<code>LookupTopic</code>/<code>LookupResponse</code>（最多跟随 5 次 redirect）、<code>Producer</code>/<code>ProducerSuccess</code>、<code>Send</code>/<code>SendReceipt</code>/<code>SendError</code>、<code>Subscribe</code>/<code>Success</code>、<code>Flow</code>、<code>Message</code>、<code>Ack</code>、<code>RedeliverUnacknowledgedMessages</code>、<code>CloseProducer</code>/<code>CloseConsumer</code>、<code>Ping</code>/<code>Pong</code></li>
+<li>帧格式：4 字节大端 <code>totalSize</code> + 4 字节大端 <code>commandSize</code> + protobuf <code>BaseCommand</code>（+ 可选 payload）；protobuf varint 超过 64 位或长度字段越界抛 <code>ProtocolException</code></li>
+<li>命令：<code>Connect</code>/<code>Connected</code>、<code>LookupTopic</code>/<code>LookupResponse</code>（最多跟随 5 次 redirect，redirect 不得改变 <code>pulsar://</code>/<code>pulsar+ssl://</code> 传输安全）、<code>Producer</code>/<code>ProducerSuccess</code>、<code>Send</code>/<code>SendReceipt</code>/<code>SendError</code>、<code>Subscribe</code>/<code>Success</code>、<code>Flow</code>、<code>Message</code>、<code>Ack</code>、<code>RedeliverUnacknowledgedMessages</code>、<code>CloseProducer</code>/<code>CloseConsumer</code>、<code>Ping</code>/<code>Pong</code></li>
 <li>消息帧：magic <code>0x0e01</code> + 4 字节 CRC32C + 4 字节 metadata 长度 + <code>MessageMetadata</code> + body；同时兼容旧协议/旧客户端的无 magic、无 checksum 格式（直接以 metadata 长度开头）</li>
 <li>协议版本：11（v11 起 broker 保留 magic/CRC 帧；更早版本会剥离）；客户端标识 <code>messaging-php/1.0.0</code></li>
 <li>订阅类型：Shared（Exclusive/Failover 会忽略延迟投递）；启动位置：Earliest（见下方偏差说明）</li>

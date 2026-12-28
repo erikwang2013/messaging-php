@@ -49,8 +49,8 @@ Header 值会统一转为字符串：`bool` → `'true'`/`'false'`，`null` → 
 
 ## 协议范围
 
-- 帧格式：4 字节大端 `totalSize` + 4 字节大端 `commandSize` + protobuf `BaseCommand`（+ 可选 payload）
-- 命令：`Connect`/`Connected`、`LookupTopic`/`LookupResponse`（最多跟随 5 次 redirect）、`Producer`/`ProducerSuccess`、`Send`/`SendReceipt`/`SendError`、`Subscribe`/`Success`、`Flow`、`Message`、`Ack`、`RedeliverUnacknowledgedMessages`、`CloseProducer`/`CloseConsumer`、`Ping`/`Pong`
+- 帧格式：4 字节大端 `totalSize` + 4 字节大端 `commandSize` + protobuf `BaseCommand`（+ 可选 payload）；protobuf varint 超过 64 位或长度字段越界抛 `ProtocolException`
+- 命令：`Connect`/`Connected`、`LookupTopic`/`LookupResponse`（最多跟随 5 次 redirect，redirect 不得改变 `pulsar://`/`pulsar+ssl://` 传输安全）、`Producer`/`ProducerSuccess`、`Send`/`SendReceipt`/`SendError`、`Subscribe`/`Success`、`Flow`、`Message`、`Ack`、`RedeliverUnacknowledgedMessages`、`CloseProducer`/`CloseConsumer`、`Ping`/`Pong`
 - 消息帧：magic `0x0e01` + 4 字节 CRC32C + 4 字节 metadata 长度 + `MessageMetadata` + body；同时兼容旧协议/旧客户端的无 magic、无 checksum 格式（直接以 metadata 长度开头）
 - 协议版本：11（v11 起 broker 保留 magic/CRC 帧；更早版本会剥离）；客户端标识 `messaging-php/1.0.0`
 - 订阅类型：Shared（Exclusive/Failover 会忽略延迟投递）；启动位置：Earliest（见下方偏差说明）

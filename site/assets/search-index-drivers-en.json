@@ -1,13 +1,13 @@
 [
   {
     "title": "ActiveMQ Classic driver",
-    "text": "STOMP 1.2 over TCP; requeue is re-send plus ACK and may duplicate; no consumer groups; buffer_limit defaults to 10000.",
+    "text": "STOMP 1.2 over TCP; requeue is re-send plus ACK and may duplicate; no consumer groups; buffer_limit defaults to 10000. STOMP content-length above the 64 MiB frame cap is rejected before buffering.",
     "anchor": "driver-activemq",
     "type": "Driver guide"
   },
   {
     "title": "ActiveMQ Artemis driver",
-    "text": "STOMP 1.2 over TCP; NACK is a discard; consumers must subscribe first; buffer_limit defaults to 10000.",
+    "text": "STOMP 1.2 over TCP; NACK is a discard; consumers must subscribe first; buffer_limit defaults to 10000. STOMP content-length above the 64 MiB frame cap is rejected before buffering.",
     "anchor": "driver-artemis",
     "type": "Driver guide"
   },
@@ -37,7 +37,7 @@
   },
   {
     "title": "Azure Service Bus driver",
-    "text": "REST data-plane with SAS; peek-lock; no AMQP, OAuth or transactions; entities must exist; delay resolution is one second.",
+    "text": "REST data-plane with SAS; peek-lock; no AMQP, OAuth or transactions; entities must exist; delay resolution is one second. Settle Location must stay same-origin under the configured endpoint and entity path.",
     "anchor": "driver-azure-service-bus",
     "type": "Driver guide"
   },
@@ -49,7 +49,7 @@
   },
   {
     "title": "AWS Kinesis driver",
-    "text": "JSON API plus SigV4; shard checkpoint in memory; no requeue or dead-letter queue; no headers or delay.",
+    "text": "JSON API plus SigV4; shard checkpoint in memory; no requeue or dead-letter queue; no headers or delay. Missing or invalid base64 Data raises ProtocolException.",
     "anchor": "driver-kinesis",
     "type": "Driver guide"
   },
@@ -67,7 +67,7 @@
   },
   {
     "title": "RabbitMQ driver",
-    "text": "AMQP 0-9-1; default exchange only; no publisher confirms; one connection and channel; no delay or auto-delete.",
+    "text": "AMQP 0-9-1; default exchange only; no publisher confirms; one connection and channel; no delay or auto-delete. Frame-max is capped at 64 MiB and field-table depth at 32.",
     "anchor": "driver-rabbitmq",
     "type": "Driver guide"
   },
@@ -85,7 +85,7 @@
   },
   {
     "title": "Pulsar driver",
-    "text": "Binary protocol v11; Shared subscriptions; ack, requeue and delay around one second; experimental; no auth, batching or schema.",
+    "text": "Binary protocol v11; Shared subscriptions; ack, requeue and delay around one second; experimental; no auth, batching or schema. Redirects cannot change transport security and protobuf varint/length bounds are enforced.",
     "anchor": "driver-pulsar",
     "type": "Driver guide"
   },

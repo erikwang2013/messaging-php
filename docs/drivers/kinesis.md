@@ -52,7 +52,7 @@ $conn = $manager->connection('kinesis');
   （含 `ErrorCode` / `ErrorMessage`），并记录 warning 日志。
 - 接收：`ListShards` 获取分片，首次从 `TRIM_HORIZON`（或已有 checkpoint 的
   `AFTER_SEQUENCE_NUMBER`）取 `GetShardIterator`，`GetRecords` 每批最多 100 条并缓冲。
-  一次 `receive()` 返回一条；缓冲区为空时按 `timeoutMs` 轮询。
+  一次 `receive()` 返回一条；缓冲区为空时按 `timeoutMs` 轮询。记录 `Data` 缺失或不是合法 base64 时抛 `ProtocolException`。
 - `ReceivedMessage::id()` 为序列号，`key()` 为 `PartitionKey`，`attempts()` 恒为 1。
 - `ack()` 将 `[流, 分片, 序列号]` 写入内存游标并调用 `checkpoint` 回调；同一分片后续从该序列号之后读取。
 - 迭代器过期（`ExpiredIteratorException`）时自动按当前 checkpoint 重建；`NextShardIterator` 为空表示

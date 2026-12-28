@@ -1662,6 +1662,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
           <li>Requeue is implemented as re-send + ACK, so duplicates are possible.</li>
           <li>No consumer groups; delay is carried in STOMP headers.</li>
           <li>STOMP header names/values reject NUL, and unescaped CONNECT/STOMP/CONNECTED headers reject CR/LF/NUL.</li>
+          <li>A declared STOMP <code>content-length</code> above the 64 MiB frame cap raises <code>ProtocolException</code> before the body is buffered.</li>
           <li>The receive buffer defaults to <code>buffer_limit = 10000</code> per destination.</li>
         </ul>
         <div class="docs-actions"><a href="https://github.com/erikwang2013/messaging-php/blob/main/docs/drivers/activemq.md" target="_blank" rel="noopener">Full guide (Chinese) <svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"></use></svg></a></div>
@@ -1676,6 +1677,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
           <li>STOMP NACK is a discard; there is no requeue capability.</li>
           <li>Consumers must subscribe before messages are published.</li>
           <li>STOMP header names/values reject NUL, and unescaped CONNECT/STOMP/CONNECTED headers reject CR/LF/NUL.</li>
+          <li>A declared STOMP <code>content-length</code> above the 64 MiB frame cap raises <code>ProtocolException</code> before the body is buffered.</li>
           <li>The receive buffer defaults to <code>buffer_limit = 10000</code>; no consumer groups.</li>
         </ul>
         <div class="docs-actions"><a href="https://github.com/erikwang2013/messaging-php/blob/main/docs/drivers/artemis.md" target="_blank" rel="noopener">Full guide (Chinese) <svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"></use></svg></a></div>
@@ -1745,6 +1747,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
           <li>Peek-lock: finish before the lock expires, or renew it yourself; expired complete/abandon returns 404.</li>
           <li><code>reject(false)</code> completes the message; it is not a dead-letter operation.</li>
           <li>Entities must exist in advance; 429/5xx are not retried automatically; delay is rounded up to the next whole second so messages are never visible early.</li>
+          <li>Settle <code>Location</code> must be an absolute same-origin URL under the configured endpoint and same entity path; otherwise <code>ProtocolException</code> prevents leaking SAS credentials.</li>
         </ul>
         <div class="docs-actions"><a href="https://github.com/erikwang2013/messaging-php/blob/main/docs/drivers/azure-service-bus.md" target="_blank" rel="noopener">Full guide (Chinese) <svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"></use></svg></a></div>
       </section>
@@ -1772,6 +1775,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
           <li>Checkpoints are in memory only; a process restart resumes from <code>TRIM_HORIZON</code> unless your callback persists progress.</li>
           <li>No queue-style <code>reject()</code>, dead-letter queue or consumer coordination; every instance reads the whole stream.</li>
           <li>No headers or delay; KPL aggregation, enhanced fan-out and cross-account consumption are unsupported.</li>
+          <li>Records with missing or non-base64 <code>Data</code> raise <code>ProtocolException</code>.</li>
         </ul>
         <div class="docs-actions"><a href="https://github.com/erikwang2013/messaging-php/blob/main/docs/drivers/kinesis.md" target="_blank" rel="noopener">Full guide (Chinese) <svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"></use></svg></a></div>
       </section>
@@ -1813,6 +1817,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
           <li>One connection and one channel; no reconnect or pool; <code>prefetch</code> bounds unacked messages.</li>
           <li>Queues are not auto-deleted; no delay support.</li>
           <li>Inbound message bodies are capped at 64 MiB; larger content headers raise <code>ProtocolException</code> before reading.</li>
+          <li>Negotiated <code>frame-max</code> is capped at 64 MiB, and field-table nesting is limited to 32 levels.</li>
         </ul>
         <div class="docs-actions"><a href="https://github.com/erikwang2013/messaging-php/blob/main/docs/drivers/rabbitmq.md" target="_blank" rel="noopener">Full guide (Chinese) <svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"></use></svg></a></div>
       </section>
@@ -1857,6 +1862,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
           <li>No partition-topic routing; use a specific partition such as <code>...-partition-0</code>.</li>
           <li>Shared subscriptions; delayed delivery resolves at about one second.</li>
           <li>Subscriptions start at Earliest; publishing is not retried automatically.</li>
+          <li>Lookup redirects cannot switch between <code>pulsar://</code> and <code>pulsar+ssl://</code>; invalid protobuf varints or lengths raise <code>ProtocolException</code>.</li>
         </ul>
         <div class="docs-actions"><a href="https://github.com/erikwang2013/messaging-php/blob/main/docs/drivers/pulsar.md" target="_blank" rel="noopener">Full guide (Chinese) <svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"></use></svg></a></div>
       </section>

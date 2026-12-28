@@ -109,8 +109,8 @@ SharedAccessSignature sr={urlencode(resourceURI)}&sig={urlencode(base64(HMAC-SHA
 |---|---|---|
 | 发布 | `POST` | `{endpoint}/{queue|topic}/messages` |
 | peek-lock 接收 | `POST` | `{endpoint}/{queue|topic/subscriptions/sub}/messages/head?timeout={seconds}` |
-| ack（complete） | `DELETE` | peek-lock 响应 `Location` 头原样地址 |
-| reject(true)（abandon） | `PUT` | peek-lock 响应 `Location` 头原样地址 |
+| ack（complete） | `DELETE` | peek-lock 响应 `Location` 头地址（须指向配置 endpoint 下同一实体） |
+| reject(true)（abandon） | `PUT` | peek-lock 响应 `Location` 头地址（同上校验） |
 | reject(false)（丢弃） | `DELETE` | 同上，等价 complete |
 
 - 发布：`Content-Type: text/plain`（可用 `ContentType` / `Content-Type` 头覆盖），
@@ -119,6 +119,7 @@ SharedAccessSignature sr={urlencode(resourceURI)}&sig={urlencode(base64(HMAC-SHA
   `SequenceNumber` 等）；`204` 表示等待超时，`receive()` 返回 `null`。
   `timeoutMs` 向上取整为秒，最小 1 秒；`timeoutMs = 0` 使用配置的 `timeout`（默认 30 秒）。
 - 驱动优先使用响应 `Location` 头完成 settle；缺失时才用 `MessageId/SequenceNumber` + `LockToken` 拼路径。
+  `Location` 必须是配置 endpoint 同源、同实体 `/messages/` 路径的绝对 URL，且不得带查询串、片段或路径穿越；否则抛 `ProtocolException`，避免把 SAS 凭据发往第三方或跨实体操作。
 
 ### BrokerProperties 与 headers
 
