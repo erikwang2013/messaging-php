@@ -109,6 +109,38 @@ final class RespParserTest extends TestCase
         $this->parse("\r\n");
     }
 
+    public function test_oversized_bulk_length_is_rejected_before_reading(): void
+    {
+        $this->expectException(ProtocolException::class);
+        $this->expectExceptionMessage('exceeds the 67108864-byte limit');
+
+        $this->parse('$67108865' . "\r\n");
+    }
+
+    public function test_oversized_array_count_is_rejected(): void
+    {
+        $this->expectException(ProtocolException::class);
+        $this->expectExceptionMessage('exceeds the 100000-item limit');
+
+        $this->parse("*100001\r\n");
+    }
+
+    public function test_deeply_nested_arrays_are_rejected(): void
+    {
+        $this->expectException(ProtocolException::class);
+        $this->expectExceptionMessage('exceeds the 128-level limit');
+
+        $this->parse(str_repeat("*1\r\n", 129) . "+x\r\n");
+    }
+
+    public function test_reply_with_too_many_values_is_rejected(): void
+    {
+        $this->expectException(ProtocolException::class);
+        $this->expectExceptionMessage('exceeds the 100000-value limit');
+
+        $this->parse("*100000\r\n" . str_repeat("+x\r\n", 100000));
+    }
+
     private function parse(string $data): mixed
     {
         $offset = 0;
