@@ -30,6 +30,7 @@ use Psr\Log\NullLogger;
 final class RabbitMqDriver implements DriverInterface
 {
     private const QUEUE_NAME_MAX = 255;
+    private const MAX_BODY_BYTES = 64 * 1024 * 1024;
 
     private string $host;
     private int $port;
@@ -397,6 +398,14 @@ final class RabbitMqDriver implements DriverInterface
         $bodySize = (int) $header['body_size'];
         if ($bodySize < 0) {
             throw new ProtocolException('The message body size must be zero or positive.');
+        }
+
+        if ($bodySize > self::MAX_BODY_BYTES) {
+            throw new ProtocolException(sprintf(
+                'AMQP message body of %d bytes exceeds the %d-byte limit.',
+                $bodySize,
+                self::MAX_BODY_BYTES,
+            ));
         }
 
         $body = '';

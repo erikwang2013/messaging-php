@@ -188,6 +188,16 @@ final class RabbitMqProtocolTest extends TestCase
         $this->createDriver($this->startServer('auth-error'));
     }
 
+    public function test_oversized_content_header_is_rejected(): void
+    {
+        $driver = $this->createDriver($this->startServer('oversized-body'));
+
+        $this->expectException(ProtocolException::class);
+        $this->expectExceptionMessage('exceeds the 67108864-byte limit');
+
+        $driver->receive('orders', new ReceiveOptions(1000));
+    }
+
     private function createDriver(int $port): DriverInterface
     {
         return (new RabbitMqFactory())->create(ConnectionConfig::fromArray('rabbitmq', [
