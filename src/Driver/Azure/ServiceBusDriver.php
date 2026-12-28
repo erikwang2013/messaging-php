@@ -315,10 +315,11 @@ final class ServiceBusDriver implements DriverInterface
             }
 
             if ($message->delayMs > 0) {
-                // Service Bus schedules with one-second resolution.
+                // Service Bus schedules with one-second resolution; round the
+                // absolute deadline up so the message is never visible early.
                 $properties['ScheduledEnqueueTimeUtc'] = gmdate(
                     self::HTTP_DATE,
-                    time() + (int) ceil($message->delayMs / 1000),
+                    (int) ceil((microtime(true) * 1000 + $message->delayMs) / 1000),
                 );
             }
         }
