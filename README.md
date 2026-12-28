@@ -311,7 +311,7 @@ composer phpstan                       # PHPStan level 5
 composer cs                            # PHP-CS-Fixer 检查
 ```
 
-当前单元/协议测试：739 个测试、2661 个断言；未安装对应框架时，相关框架单测自动跳过。PHP 8.0 请改用 `vendor/bin/phpunit -c phpunit-9.xml` 运行同一套单元/协议测试（PHPUnit 9.6），PHP 8.1–8.5 使用 PHPUnit 10。CI 还包含 PHP 8.0 全量 lint 与运行时冒烟。
+当前单元/协议测试：761 个测试、2777 个断言；未安装对应框架时，相关框架单测自动跳过。PHP 8.0 请改用 `vendor/bin/phpunit -c phpunit-9.xml` 运行同一套单元/协议测试（PHPUnit 9.6），PHP 8.1–8.5 使用 PHPUnit 10。CI 还包含 PHP 8.0 全量 lint 与运行时冒烟。
 
 集成测试连接真实 broker 或本地模拟服务，按 profile 启动容器后运行：
 

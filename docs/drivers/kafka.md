@@ -30,7 +30,7 @@ $manager = new Manager([
 $conn = $manager->connection('kafka');
 ```
 
-`brokers` 中的条目可以省略端口，此时使用驱动别名的默认端口：`eventhubs` 为 9093，其余（`kafka`、`redpanda`、`automq`、`confluent`）为 9092。支持 `host:port`、`[ipv6]:port` 和裸主机名。
+`brokers` 中的条目可以省略端口，此时使用驱动别名的默认端口：`eventhubs` 为 9093，其余（`kafka`、`redpanda`、`automq`、`confluent`）为 9092。支持 `host:port`、`[ipv6]:port` 和裸主机名；端口必须是十进制数字，非法地址在构造配置时抛 `InvalidArgumentException`。
 
 `destination` 即 Kafka topic。发布端按需连接各分区 leader；消费端使用经典 consumer group 协议，一个驱动实例对应一个消费组会话。
 
@@ -70,7 +70,7 @@ $conn = $manager->connection('kafka');
 
 记录格式为 record batch magic 2（base offset、leader epoch、CRC32C、attributes、时间戳、producer id/epoch/sequence、varint 编码的 key/value/headers）。CRC32C 优先使用 `hash('crc32c')`（PHP 8.1+），否则使用纯 PHP 查表实现。
 
-压缩：消费端支持 gzip（ext-zlib）；其他压缩 codec 会抛 `UnsupportedFeatureException`。发布端当前发送未压缩 batch（配置项里没有请求压缩开关）。
+压缩：消费端支持 gzip（ext-zlib）；其他压缩 codec 会抛 `UnsupportedFeatureException`。gzip 采用流式解压，解压后 payload 上限 64 MiB，损坏、截断或超限抛 `ProtocolException`。发布端当前发送未压缩 batch（配置项里没有请求压缩开关）。
 
 ## 语义
 
@@ -106,6 +106,7 @@ Azure Event Hubs 的 Kafka 端点默认要求 SASL/PLAIN（连接字符串或 En
 - 不支持 CreateTopics/DeleteTopics 等 admin API；依赖 broker 的 `auto.create.topics.enable=true` 或预先创建 topic。
 - Tombstone（value 为 null）在消费侧会变成空字符串 `''`，无法区分 null 与空 body；发布侧 `Message::$body` 是 string，也不能发送 tombstone。
 - 只实现了经典 consumer group 的 `range` assignor；不支持 cooperative-sticky、static membership（`group.instance.id`）、KIP-848 新消费组协议。与使用其他 assignor 的客户端混用同一个 group 可能反复重平衡或加入失败。
+- 只含 control batch 的 Fetch 响应会按 batch 的 `last_offset_delta` 推进读取位置，不会卡在同一 offset；协议错误或 correlation id 不匹配会关闭当前 broker 连接。
 - 只支持按 earliest/latest 重置 offset，不支持按时间戳查询 offset，也不支持 `auto_offset_reset=none`。
 - 发布失败不自动重试；调用方重试可能产生重复消息。`acks=1` 时 leader 故障可能丢消息。
 - `receive()` 的超时包含首次 JoinGroup 的等待；Kafka 默认 `group.initial.rebalance.delay.ms=3000`，短超时的首次调用可能返回 `null` 但已完成入组。集成测试因此先做一次热身调用。

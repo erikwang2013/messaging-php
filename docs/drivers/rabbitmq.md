@@ -103,6 +103,7 @@ if ($message !== null) {
 - 未启用 publisher confirm；`basic.publish` 写入套接字即返回。队列已声明，因此默认交换机路由存在，但 broker 侧异步失败不会反馈给发布者。
 - 单连接单 channel，不做重连、连接池或并发消费；同一驱动实例同一时刻应只被一个进程/协程使用。
 - `prefetch` 限制未确认消息数；超过后 broker 暂停投递，直到 ack/nack。
+- 入站消息 body 上限 64 MiB：content header 声明的 body 超出时在读取前抛 `ProtocolException`，避免为异常大帧分配内存。
 - 队列不会自动删除；集成测试使用随机队列名避免冲突。
 - 心跳/帧超时依赖 `stream_select`，不支持非阻塞/Fiber API。
 

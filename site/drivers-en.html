@@ -1661,6 +1661,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
         <ul>
           <li>Requeue is implemented as re-send + ACK, so duplicates are possible.</li>
           <li>No consumer groups; delay is carried in STOMP headers.</li>
+          <li>STOMP header names/values reject NUL, and unescaped CONNECT/STOMP/CONNECTED headers reject CR/LF/NUL.</li>
           <li>The receive buffer defaults to <code>buffer_limit = 10000</code> per destination.</li>
         </ul>
         <div class="docs-actions"><a href="https://github.com/erikwang2013/messaging-php/blob/main/docs/drivers/activemq.md" target="_blank" rel="noopener">Full guide (Chinese) <svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"></use></svg></a></div>
@@ -1674,6 +1675,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
         <ul>
           <li>STOMP NACK is a discard; there is no requeue capability.</li>
           <li>Consumers must subscribe before messages are published.</li>
+          <li>STOMP header names/values reject NUL, and unescaped CONNECT/STOMP/CONNECTED headers reject CR/LF/NUL.</li>
           <li>The receive buffer defaults to <code>buffer_limit = 10000</code>; no consumer groups.</li>
         </ul>
         <div class="docs-actions"><a href="https://github.com/erikwang2013/messaging-php/blob/main/docs/drivers/artemis.md" target="_blank" rel="noopener">Full guide (Chinese) <svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"></use></svg></a></div>
@@ -1728,6 +1730,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
           <li><code>reject(true)</code> is unsupported: unacked messages stay in the PEL; recover them with <code>XAUTOCLAIM</code> or <code>XPENDING</code> + <code>XCLAIM</code>.</li>
           <li>No delay messages and no TLS configuration (plaintext TCP in v1).</li>
           <li>One message per <code>receive()</code> (<code>COUNT 1</code>); <code>max_length</code> uses approximate <code>MAXLEN ~ n</code> trimming.</li>
+          <li>RESP replies are capped at 64 MiB bulk strings, 100000 array items, 128 nesting levels and 100000 total values; exceeding them raises <code>ProtocolException</code>.</li>
         </ul>
         <div class="docs-actions"><a href="https://github.com/erikwang2013/messaging-php/blob/main/docs/drivers/redis-streams.md" target="_blank" rel="noopener">Full guide (Chinese) <svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"></use></svg></a></div>
       </section>
@@ -1741,7 +1744,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
           <li>REST + SAS only: no AMQP, Microsoft Entra ID (OAuth), transactions, sessions or duplicate-detection management.</li>
           <li>Peek-lock: finish before the lock expires, or renew it yourself; expired complete/abandon returns 404.</li>
           <li><code>reject(false)</code> completes the message; it is not a dead-letter operation.</li>
-          <li>Entities must exist in advance; 429/5xx are not retried automatically; delay resolution is one second.</li>
+          <li>Entities must exist in advance; 429/5xx are not retried automatically; delay is rounded up to the next whole second so messages are never visible early.</li>
         </ul>
         <div class="docs-actions"><a href="https://github.com/erikwang2013/messaging-php/blob/main/docs/drivers/azure-service-bus.md" target="_blank" rel="noopener">Full guide (Chinese) <svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"></use></svg></a></div>
       </section>
@@ -1809,6 +1812,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
           <li>No publisher confirms; <code>basic.publish</code> returns once written to the socket.</li>
           <li>One connection and one channel; no reconnect or pool; <code>prefetch</code> bounds unacked messages.</li>
           <li>Queues are not auto-deleted; no delay support.</li>
+          <li>Inbound message bodies are capped at 64 MiB; larger content headers raise <code>ProtocolException</code> before reading.</li>
         </ul>
         <div class="docs-actions"><a href="https://github.com/erikwang2013/messaging-php/blob/main/docs/drivers/rabbitmq.md" target="_blank" rel="noopener">Full guide (Chinese) <svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"></use></svg></a></div>
       </section>
@@ -1822,6 +1826,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
           <li>At-most-once and brokerless: no persistence, ack, requeue, delay or consumer groups.</li>
           <li>Slow joiner: subscriptions must reach the publisher first; publishing before subscribing loses messages.</li>
           <li>Each destination buffers at most <code>buffer_limit</code> messages (default 10000).</li>
+          <li>Single frames and multipart messages are capped at 64 MiB and 1024 frames; exceeding them raises <code>ProtocolException</code>.</li>
           <li>No bind/listen, TLS, CURVE/PLAIN, reconnect or socket monitor; headers/key/delay/batch are unsupported.</li>
         </ul>
         <div class="docs-actions"><a href="https://github.com/erikwang2013/messaging-php/blob/main/docs/drivers/zeromq.md" target="_blank" rel="noopener">Full guide (Chinese) <svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"></use></svg></a></div>
@@ -1837,6 +1842,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
           <li>PLAINTEXT/TLS only; publishing compression is unsupported, and consumption supports gzip only.</li>
           <li>Classic consumer groups with the <code>range</code> assignor only; no cooperative-sticky, static membership or KIP-848.</li>
           <li>Tombstones become empty strings; admin APIs, time-based offset lookup and <code>auto_offset_reset=none</code> are unsupported.</li>
+          <li>Gzip batches decompress with a streaming 64 MiB cap; control-only Fetch batches advance the read offset; non-numeric broker ports are rejected.</li>
         </ul>
         <div class="docs-actions"><a href="https://github.com/erikwang2013/messaging-php/blob/main/docs/drivers/kafka.md" target="_blank" rel="noopener">Full guide (Chinese) <svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"></use></svg></a></div>
       </section>

@@ -125,7 +125,7 @@ SharedAccessSignature sr={urlencode(resourceURI)}&sig={urlencode(base64(HMAC-SHA
 | 来源 | 去向 |
 |---|---|
 | `Message::key` | `BrokerProperties.CorrelationId`；接收时反向映射为 `key()` |
-| `Message::delayMs` | `BrokerProperties.ScheduledEnqueueTimeUtc = now + delayMs`（秒级精度） |
+| `Message::delayMs` | `BrokerProperties.ScheduledEnqueueTimeUtc = ceil((now + delayMs) / 1s)`（秒级精度，向上取整，不会提前可见） |
 | `Label` / `CorrelationId` / `ReplyTo` / `ReplyToSessionId` / `To` / `SessionId` / `PartitionKey` | 对应 BrokerProperties（字符串） |
 | `TimeToLive` | `BrokerProperties.TimeToLive`（正整数秒） |
 | `ScheduledEnqueueTimeUtc` | `BrokerProperties.ScheduledEnqueueTimeUtc`（HTTP-date、UNIX 时间戳或 `DateTimeInterface`） |
@@ -165,7 +165,7 @@ SharedAccessSignature sr={urlencode(resourceURI)}&sig={urlencode(base64(HMAC-SHA
   Renew-Lock（本驱动未封装）。锁过期后 complete/abandon 会返回 404。
 - **`reject(false)` 是丢弃（complete）**，不是 dead-letter。REST data-plane 没有 dead-letter 操作；
   需要 DLQ 时请依赖 `MaxDeliveryCount` 或 Azure 侧策略。
-- **延迟精度为秒**：`delayMs` 向上取整；`reject(true)` 不支持附带冷却时间，立即重投。
+- **延迟精度为秒**：`delayMs` 与当前时间相加后向上取整到整秒，实际可见时间落在 `[delayMs, delayMs + 1s)`，不会提前；`reject(true)` 不支持附带冷却时间，立即重投。
 - **批量发送未实现**（REST 有 Send Message Batch，本驱动未封装）。
 - **接收是同步 HTTP 长轮询**：`timeoutMs = 0` 时单次最多等待配置的 `timeout`（默认 30 秒），
   返回 `null` 后由 `consume()` 循环；高吞吐场景建议多进程并行。

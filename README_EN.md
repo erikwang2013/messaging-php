@@ -311,7 +311,7 @@ composer phpstan                       # PHPStan level 5
 composer cs                            # PHP-CS-Fixer check
 ```
 
-The unit/protocol suite currently has 739 tests and 2661 assertions; framework unit tests are skipped automatically when the corresponding framework is not installed. On PHP 8.0, use `vendor/bin/phpunit -c phpunit-9.xml` to run the same unit/protocol suite (PHPUnit 9.6); PHP 8.1–8.5 use PHPUnit 10. CI also runs full PHP 8.0 linting plus a runtime smoke test.
+The unit/protocol suite currently has 761 tests and 2777 assertions; framework unit tests are skipped automatically when the corresponding framework is not installed. On PHP 8.0, use `vendor/bin/phpunit -c phpunit-9.xml` to run the same unit/protocol suite (PHPUnit 9.6); PHP 8.1–8.5 use PHPUnit 10. CI also runs full PHP 8.0 linting plus a runtime smoke test.
 
 Integration tests connect to real brokers or local simulators. Start the containers by profile, then run:
 
