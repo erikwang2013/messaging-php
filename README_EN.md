@@ -8,7 +8,7 @@ A unified message queue and event streaming client written in pure PHP: one `pub
 
 TCP protocols are implemented with the PHP standard library, and HTTP cloud services connect directly through Guzzle. No rdkafka, ext-zmq, ext-redis or other broker SDK or extension is required — it works right after `composer require`.
 
-**Current status (v1.9.4): all P1–P5 phases are complete**, covering all 20/20 driver names — ActiveMQ, ActiveMQ Artemis, Redis Streams, NATS Core, NSQ, Beanstalkd, AWS SQS / SNS / Kinesis, Google Cloud Pub/Sub, Azure Service Bus, RabbitMQ, ZeroMQ, Kafka, Redpanda, AutoMQ, Confluent Platform, Azure Event Hubs, Pulsar and RocketMQ. See the [driver support matrix](docs/drivers.md) for status and capability differences.
+**Current status (v1.9.5): all P1–P5 phases are complete**, covering all 20/20 driver names — ActiveMQ, ActiveMQ Artemis, Redis Streams, NATS Core, NSQ, Beanstalkd, AWS SQS / SNS / Kinesis, Google Cloud Pub/Sub, Azure Service Bus, RabbitMQ, ZeroMQ, Kafka, Redpanda, AutoMQ, Confluent Platform, Azure Event Hubs, Pulsar and RocketMQ. See the [driver support matrix](docs/drivers.md) for status and capability differences.
 
 Project site: [https://package.erik.xyz/messaging](https://package.erik.xyz/messaging)
 
@@ -58,7 +58,7 @@ All twelve Xiaodi expressions are animated SVGs (source files in [docs/pet-expre
 
 ## Installation
 
-Requires **PHP >= 8.0** plus the standard `openssl` (TLS) and `zlib` (gzip) extensions. CI runs the full unit/protocol suite on PHP 8.0 through PHPUnit 9.6 and on PHP 8.1–8.5 through PHPUnit 10.
+Requires **PHP >= 8.0** (verified on PHP 8.5 and 8.6) plus the standard `openssl` (TLS) and `zlib` (gzip) extensions. CI runs the full unit/protocol suite on PHP 8.0 through PHPUnit 9.6 and on PHP 8.1–8.6 through PHPUnit 10.
 
 ```bash
 composer require erikwang2013/messaging-php
@@ -80,6 +80,8 @@ No extra commands are needed after installation. Each framework discovers the pa
 | Hyperf | `extra.hyperf.config` discovers the `ConfigProvider`; the shipped defaults are used until config is published |
 | Yii2 | The `yii2-extension` `extra.bootstrap` registers the `messaging` component when the application boots |
 | Yii3 | `extra.config-plugin` is merged by `yiisoft/config` at runtime |
+
+The ThinkPHP integration is verified in a clean ThinkPHP 8.1 app: `service:discover` exits 0, `config/messaging.php` is published automatically, `Manager::class` and `app('messaging')` resolve to the same instance, and `MESSAGING_*` values in `.env` are read through `env()`. The package defines no global helper functions, so it cannot collide with the framework's `app()`/`env()`/`config()`/`event()`/`base_path()` helpers.
 
 To customise, use the publish or override path documented for that framework; no action is needed to use the defaults.
 
@@ -295,7 +297,7 @@ messaging-php/
 │   └── pet-expressions/            # 12 animated Xiaodi expressions
 ├── examples/                       # driver examples (added progressively)
 ├── docker-compose.yml              # start and stop brokers and simulators by profile
-├── phpunit.xml                     # PHPUnit 10 (PHP 8.1–8.5)
+├── phpunit.xml                     # PHPUnit 10 (PHP 8.1–8.6)
 ├── phpunit-9.xml                   # PHPUnit 9.6 (PHP 8.0)
 ├── composer.json
 ├── README.md
@@ -311,7 +313,7 @@ composer phpstan                       # PHPStan level 5
 composer cs                            # PHP-CS-Fixer check
 ```
 
-The unit/protocol suite currently has 769 tests and 2815 assertions; framework unit tests are skipped automatically when the corresponding framework is not installed. On PHP 8.0, use `vendor/bin/phpunit -c phpunit-9.xml` to run the same unit/protocol suite (PHPUnit 9.6); PHP 8.1–8.5 use PHPUnit 10. CI also runs full PHP 8.0 linting plus a runtime smoke test.
+The unit/protocol suite currently has 769 tests and 2815 assertions (passing on PHP 8.5.6 and PHP 8.6.1); framework unit tests are skipped automatically when the corresponding framework is not installed. On PHP 8.0, use `vendor/bin/phpunit -c phpunit-9.xml` to run the same unit/protocol suite (PHPUnit 9.6); PHP 8.1–8.6 use PHPUnit 10. CI also runs full PHP 8.0 linting plus a runtime smoke test.
 
 Integration tests connect to real brokers or local simulators. Start the containers by profile, then run:
 

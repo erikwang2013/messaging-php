@@ -15,9 +15,9 @@ use Erikwang2013\Messaging\Exception\RequestException;
 use Erikwang2013\Messaging\Exception\UnsupportedFeatureException;
 use GuzzleHttp\Client;
 use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Psr7\Response;
-use GuzzleHttp\Middleware;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
 

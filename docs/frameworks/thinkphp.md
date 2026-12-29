@@ -215,3 +215,5 @@ final class ConsumeOrders extends Command
 
 - 同步阻塞 API：HTTP 请求只做 publish，消费交给 `php think` 常驻命令。
 - PHP-FPM 下每个请求都会重新构造容器与 `Manager`，短生命周期请求可忽略连接复用；Swoole / workerman 等常驻运行时每个 worker 一个 `Manager`，进程退出前调用 `Manager::close()`。
+- 兼容 PHP 8.0–8.6（PHP 8.5、8.6 已跑通全部单元/协议测试）。已在 ThinkPHP 8.1 干净应用中验证：`composer require` 后 `post-autoload-dump` 自动执行 `service:discover` 与 `vendor:publish`，`config/messaging.php` 正常发布，`php think service:discover` 退出码 0，容器解析 `Manager::class` 与 `app('messaging')` 为同一实例，`.env` 中的 `MESSAGING_*` 通过 ThinkPHP 的 `env()` 生效。
+- 本包未定义任何全局辅助函数（`config/messaging.php` 仅在局部闭包内调用 `env()`，无框架时退回 `getenv()`），不会与 ThinkPHP 的 `app()` / `env()` / `config()` / `event()` / `base_path()` 冲突。

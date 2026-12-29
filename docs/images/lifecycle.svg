@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600" role="img" aria-labelledby="life-title life-desc">
   <title id="life-title">messaging-php 生命周期</title>
-  <desc id="life-desc">从 Composer 安装与配置复制开始：Config 校验、Manager 懒加载、驱动查找、工厂创建（Redis/NATS/RabbitMQ 工厂期连接，其余惰性）、能力门禁、发布消费循环、ack 或 reject，以及 close/disconnect/reconnect。CI 覆盖 PHP 8.0–8.5。</desc>
+  <desc id="life-desc">从 Composer 安装与配置复制开始：Config 校验、Manager 懒加载、驱动查找、工厂创建（Redis/NATS/RabbitMQ 工厂期连接，其余惰性）、能力门禁、发布消费循环、ack 或 reject，以及 close/disconnect/reconnect。CI 覆盖 PHP 8.0–8.6。</desc>
   <style>
     text{font-family:system-ui,'Noto Sans SC','Source Han Sans SC',sans-serif;fill:#14213D}
     .title{font-size:22px;font-weight:700}
@@ -34,7 +34,7 @@
 
   <rect x="0" y="0" width="960" height="600" fill="#FFFFFF"/>
   <text class="title" x="48" y="42">messaging-php 生命周期</text>
-  <text class="sub" x="912" y="42" text-anchor="end">Lifecycle · 连接、能力与重连 · CI PHP 8.0–8.5</text>
+  <text class="sub" x="912" y="42" text-anchor="end">Lifecycle · 连接、能力与重连 · CI PHP 8.0–8.6</text>
   <text class="sub" x="48" y="64">从 Composer 安装到可消费连接：每一步都可失败，失败以明确异常抛出</text>
 
   <!-- 左侧：安装与消费生命周期 -->
