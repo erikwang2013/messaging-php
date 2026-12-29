@@ -8,7 +8,7 @@
 
 TCP 协议由 PHP 标准库实现，HTTP 云服务通过 Guzzle 直连；不依赖 rdkafka / ext-zmq / ext-redis 等 broker SDK 或扩展，`composer require` 后即可使用。
 
-当前进度（v1.9.4）：**P1–P5 全部完成**，20/20 驱动名全部实现——ActiveMQ、ActiveMQ Artemis、Redis Streams、NATS Core、NSQ、Beanstalkd、AWS SQS / SNS / Kinesis、Google Cloud Pub/Sub、Azure Service Bus、RabbitMQ、ZeroMQ、Kafka、Redpanda、AutoMQ、Confluent Platform、Azure Event Hubs、Pulsar、RocketMQ。完成情况与能力差异以 [驱动支持矩阵](docs/drivers.md) 为准。
+当前进度（v1.9.5）：**P1–P5 全部完成**，20/20 驱动名全部实现——ActiveMQ、ActiveMQ Artemis、Redis Streams、NATS Core、NSQ、Beanstalkd、AWS SQS / SNS / Kinesis、Google Cloud Pub/Sub、Azure Service Bus、RabbitMQ、ZeroMQ、Kafka、Redpanda、AutoMQ、Confluent Platform、Azure Event Hubs、Pulsar、RocketMQ。完成情况与能力差异以 [驱动支持矩阵](docs/drivers.md) 为准。
 
 项目站点：[https://package.erik.xyz/messaging](https://package.erik.xyz/messaging)
 
@@ -58,7 +58,7 @@ TCP 协议由 PHP 标准库实现，HTTP 云服务通过 Guzzle 直连；不依�
 
 ## 安装
 
-要求 **PHP >= 8.0**，标准扩展 `openssl`（TLS）与 `zlib`（gzip）即可。CI 在 PHP 8.0 上通过 PHPUnit 9.6 运行完整单元/协议测试，PHP 8.1–8.5 使用 PHPUnit 10。
+要求 **PHP >= 8.0**（已在 PHP 8.5 与 8.6 上验证），标准扩展 `openssl`（TLS）与 `zlib`（gzip）即可。CI 在 PHP 8.0 上通过 PHPUnit 9.6 运行完整单元/协议测试，PHP 8.1–8.6 使用 PHPUnit 10。
 
 ```bash
 composer require erikwang2013/messaging-php
@@ -80,6 +80,8 @@ composer require erikwang2013/messaging-php
 | Hyperf | `extra.hyperf.config` 自动发现 `ConfigProvider`；未发布配置时使用包内默认值 |
 | Yii2 | `yii2-extension` 的 `extra.bootstrap` 在应用启动时自动注册 `messaging` 组件 |
 | Yii3 | `extra.config-plugin` 由 `yiisoft/config` 在运行时自动合并 |
+
+ThinkPHP 集成已在 ThinkPHP 8.1 干净应用中验证：`service:discover` 退出码 0，`config/messaging.php` 自动发布，`Manager::class` 与 `app('messaging')` 解析为同一实例，`.env` 中的 `MESSAGING_*` 可通过 `env()` 生效；本包不定义任何全局辅助函数，不会与框架的 `app()`/`env()`/`config()`/`event()`/`base_path()` 冲突。
 
 需要自定义时，按各框架文档里的发布或覆盖方式修改即可；使用默认配置不需要任何操作。
 
@@ -295,7 +297,7 @@ messaging-php/
 │   └── pet-expressions/            # 小递的 12 种动态表情
 ├── examples/                       # 驱动示例（逐步补充）
 ├── docker-compose.yml              # 按 profile 启停各 broker 与模拟服务
-├── phpunit.xml                     # PHPUnit 10（PHP 8.1–8.5）
+├── phpunit.xml                     # PHPUnit 10（PHP 8.1–8.6）
 ├── phpunit-9.xml                   # PHPUnit 9.6（PHP 8.0）
 ├── composer.json
 ├── README.md
@@ -311,7 +313,7 @@ composer phpstan                       # PHPStan level 5
 composer cs                            # PHP-CS-Fixer 检查
 ```
 
-当前单元/协议测试：769 个测试、2815 个断言；未安装对应框架时，相关框架单测自动跳过。PHP 8.0 请改用 `vendor/bin/phpunit -c phpunit-9.xml` 运行同一套单元/协议测试（PHPUnit 9.6），PHP 8.1–8.5 使用 PHPUnit 10。CI 还包含 PHP 8.0 全量 lint 与运行时冒烟。
+当前单元/协议测试：769 个测试、2815 个断言（PHP 8.5.6 与 PHP 8.6.1 均通过）；未安装对应框架时，相关框架单测自动跳过。PHP 8.0 请改用 `vendor/bin/phpunit -c phpunit-9.xml` 运行同一套单元/协议测试（PHPUnit 9.6），PHP 8.1–8.6 使用 PHPUnit 10。CI 还包含 PHP 8.0 全量 lint 与运行时冒烟。
 
 集成测试连接真实 broker 或本地模拟服务，按 profile 启动容器后运行：
 

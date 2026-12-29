@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600" role="img" aria-labelledby="life-title life-desc">
   <title id="life-title">messaging-php Lifecycle</title>
-  <desc id="life-desc">From Composer install and config copy: Config validation, Manager lazy loading, driver lookup, factory creation (Redis/NATS/RabbitMQ connect in the factory, others lazily), capability gate, the publish and consume loop, ack or reject, and close/disconnect/reconnect. CI covers PHP 8.0–8.5.</desc>
+  <desc id="life-desc">From Composer install and config copy: Config validation, Manager lazy loading, driver lookup, factory creation (Redis/NATS/RabbitMQ connect in the factory, others lazily), capability gate, the publish and consume loop, ack or reject, and close/disconnect/reconnect. CI covers PHP 8.0–8.6.</desc>
   <style>
     text{font-family:system-ui,'Noto Sans SC','Source Han Sans SC',sans-serif;fill:#14213D}
     .title{font-size:22px;font-weight:700}
@@ -34,7 +34,7 @@
 
   <rect x="0" y="0" width="960" height="600" fill="#FFFFFF"/>
   <text class="title" x="48" y="42">messaging-php Lifecycle</text>
-  <text class="sub" x="912" y="42" text-anchor="end">Lifecycle · connections, capabilities and reconnects · CI PHP 8.0–8.5</text>
+  <text class="sub" x="912" y="42" text-anchor="end">Lifecycle · connections, capabilities and reconnects · CI PHP 8.0–8.6</text>
   <text class="sub" x="48" y="64">From Composer install to a consumable connection: every step can fail with a specific exception</text>
 
   <!-- Left: install and consume lifecycle -->

@@ -100,10 +100,10 @@
   <text class="b" x="668" y="370">· 769 tests · 2815 assertions</text>
   <text class="b" x="668" y="390">· unit · fake-broker protocol · contract</text>
   <text class="b" x="668" y="410">· Docker Compose integration tests</text>
-  <text class="b" x="668" y="430">· CI matrix PHP 8.0–8.5 (PHPUnit 9.6/10)</text>
+  <text class="b" x="668" y="430">· CI matrix PHP 8.0–8.6 (PHPUnit 9.6/10)</text>
   <text class="b" x="668" y="450">· PHPStan · CS-Fixer · plugin smoke</text>
 
   <!-- Bottom capability bar -->
   <rect x="44" y="500" width="872" height="28" rx="14" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2"/>
-  <text class="foot ctr" x="480" y="518">PSR-3 logging · unified exceptions · array config · PHP 8.0–8.5 · Composer auto-registration · no broker SDK or extension</text>
+  <text class="foot ctr" x="480" y="518">PSR-3 logging · unified exceptions · array config · PHP 8.0–8.6 · Composer auto-registration · no broker SDK or extension</text>
 </svg>

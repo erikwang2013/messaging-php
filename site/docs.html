@@ -1639,7 +1639,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
       <section class="docs-section reveal" id="docs-install">
         <p class="docs-kicker">01 / Install</p>
         <h2>安装</h2>
-        <p>要求 <strong>PHP &gt;= 8.0</strong>，标准扩展 <code>openssl</code>（TLS）与 <code>zlib</code>（gzip）即可。CI 在 PHP 8.0 上通过 PHPUnit 9.6 运行完整单元/协议测试，PHP 8.1–8.5 使用 PHPUnit 10。</p>
+        <p>要求 <strong>PHP &gt;= 8.0</strong>（已在 PHP 8.5 与 8.6 上验证），标准扩展 <code>openssl</code>（TLS）与 <code>zlib</code>（gzip）即可。CI 在 PHP 8.0 上通过 PHPUnit 9.6 运行完整单元/协议测试，PHP 8.1–8.6 使用 PHPUnit 10。</p>
         <div class="code-block"><span class="code-label">Composer</span><pre><code>composer require erikwang2013/messaging-php</code></pre></div>
         <ul>
           <li>不需要安装 rdkafka、ext-zmq、ext-redis，也不需要任何 broker 官方 SDK。</li>
@@ -1657,7 +1657,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
             <thead><tr><th>框架</th><th>自动完成</th></tr></thead>
             <tbody>
               <tr><td><code>Laravel</code></td><td><code>extra.laravel</code> 自动发现服务提供者与门面；配置由 <code>mergeConfigFrom</code> 在运行时合并</td></tr>
-              <tr><td><code>ThinkPHP</code></td><td><code>extra.think</code> 自动发现服务；标准应用的 <code>post-autoload-dump</code> 自动执行 <code>service:discover</code> 与 <code>vendor:publish</code></td></tr>
+              <tr><td><code>ThinkPHP</code></td><td><code>extra.think</code> 自动发现服务；标准应用的 <code>post-autoload-dump</code> 自动执行 <code>service:discover</code> 与 <code>vendor:publish</code>（已在 ThinkPHP 8.1 干净应用验证）</td></tr>
               <tr><td><code>webman</code></td><td>安装钩子自动把插件配置复制到 <code>config/plugin/erikwang2013/messaging-php/</code>（已存在不覆盖）</td></tr>
               <tr><td><code>Hyperf</code></td><td><code>extra.hyperf.config</code> 自动发现 <code>ConfigProvider</code>；未发布配置时使用包内默认值</td></tr>
               <tr><td><code>Yii2</code></td><td><code>yii2-extension</code> 的 <code>extra.bootstrap</code> 在应用启动时自动注册 <code>messaging</code> 组件</td></tr>
@@ -1811,7 +1811,7 @@ $message = $nats-&gt;receive('orders.created', new ReceiveOptions(timeoutMs: 100
 composer test       # tests/Unit + tests/Protocol，无需外部服务
 composer phpstan    # PHPStan level 5
 composer cs         # PHP-CS-Fixer 检查</code></pre></div>
-        <p>当前单元/协议测试：<strong>769 个测试、2815 个断言</strong>；未安装对应框架时，相关框架单测自动跳过。PHP 8.0 请改用 <code>vendor/bin/phpunit -c phpunit-9.xml</code> 运行同一套单元/协议测试（PHPUnit 9.6），PHP 8.1–8.5 使用 PHPUnit 10。CI 还包含 PHP 8.0 全量 lint 与运行时冒烟。</p>
+        <p>当前单元/协议测试：<strong>769 个测试、2815 个断言</strong>（PHP 8.5.6 与 PHP 8.6.1 均通过）；未安装对应框架时，相关框架单测自动跳过。PHP 8.0 请改用 <code>vendor/bin/phpunit -c phpunit-9.xml</code> 运行同一套单元/协议测试（PHPUnit 9.6），PHP 8.1–8.6 使用 PHPUnit 10。CI 还包含 PHP 8.0 全量 lint 与运行时冒烟。</p>
         <div class="docs-actions">
           <a href="https://github.com/erikwang2013/messaging-php" target="_blank" rel="noopener">GitHub 仓库 <svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"></use></svg></a>
           <a href="https://github.com/erikwang2013/messaging-php/blob/main/README.md" target="_blank" rel="noopener">完整 README <svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"></use></svg></a>

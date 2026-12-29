@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-labelledby="arch-title arch-desc">
   <title id="arch-title">messaging-php 架构设计</title>
-  <desc id="arch-desc">自上而下四层：框架适配与 Composer 安装期自动配置、核心层、按 13 套协议栈分组的驱动适配层（20 个驱动名）、Broker 与云服务层。PHP 8.0–8.5 全矩阵支持，20 个驱动名全部实现。</desc>
+  <desc id="arch-desc">自上而下四层：框架适配与 Composer 安装期自动配置、核心层、按 13 套协议栈分组的驱动适配层（20 个驱动名）、Broker 与云服务层。PHP 8.0–8.6 全矩阵支持，20 个驱动名全部实现。</desc>
   <style>
     text{font-family:system-ui,'Noto Sans SC','Source Han Sans SC',sans-serif;fill:#14213D}
     .title{font-size:22px;font-weight:700}
@@ -28,7 +28,7 @@
 
   <rect x="0" y="0" width="960" height="540" fill="#FFFFFF"/>
   <text class="title" x="48" y="42">messaging-php 架构设计</text>
-  <text class="sub" x="912" y="42" text-anchor="end">PHP 8.0–8.5 · Composer 2.2+</text>
+  <text class="sub" x="912" y="42" text-anchor="end">PHP 8.0–8.6 · Composer 2.2+</text>
   <text class="sub" x="48" y="64">6 个框架适配 → Composer 自动配置 → 核心层 → 13 套协议栈 / 20 个驱动名 → broker 与云</text>
 
   <!-- 框架适配层 + Composer 安装期 -->
@@ -62,7 +62,7 @@
   <text class="lane" x="68" y="188">核心层</text>
   <text class="lane-en" x="116" y="188">Core · 与协议无关</text>
   <rect x="790" y="174" width="110" height="20" rx="10" fill="#EFF6FF" stroke="#93C5FD"/>
-  <text class="badge ctr" x="845" y="188">PHP 8.0–8.5 CI</text>
+  <text class="badge ctr" x="845" y="188">PHP 8.0–8.6 CI</text>
   <g>
     <rect x="76" y="198" width="190" height="24" rx="7" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.2"/>
     <text class="n ctr" x="171" y="215">Config 配置校验</text>
@@ -154,5 +154,5 @@
     <text class="ns ctr" x="695" y="489">AWS SQS / SNS / Kinesis · GCP Pub/Sub</text>
     <text class="ns ctr" x="695" y="502">Azure Service Bus · Azure Event Hubs（Kafka 端点）</text>
   </g>
-  <text class="note" x="48" y="530">全部 20 个驱动名已实现 · Pulsar / RocketMQ 实验性（未跑真实 broker）· PHP 8.0–8.5 CI · Composer 2.2+ 自动配置</text>
+  <text class="note" x="48" y="530">全部 20 个驱动名已实现 · Pulsar / RocketMQ 实验性（未跑真实 broker）· PHP 8.0–8.6 CI · Composer 2.2+ 自动配置</text>
 </svg>

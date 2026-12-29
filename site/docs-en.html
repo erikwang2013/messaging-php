@@ -1639,7 +1639,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
       <section class="docs-section reveal" id="docs-install">
         <p class="docs-kicker">01 / Install</p>
         <h2>Installation</h2>
-        <p>Requires <strong>PHP &gt;= 8.0</strong> plus the standard <code>openssl</code> (TLS) and <code>zlib</code> (gzip) extensions. CI runs the full unit/protocol suite on PHP 8.0 through PHPUnit 9.6 and on PHP 8.1–8.5 through PHPUnit 10.</p>
+        <p>Requires <strong>PHP &gt;= 8.0</strong> (verified on PHP 8.5 and 8.6) plus the standard <code>openssl</code> (TLS) and <code>zlib</code> (gzip) extensions. CI runs the full unit/protocol suite on PHP 8.0 through PHPUnit 9.6 and on PHP 8.1–8.6 through PHPUnit 10.</p>
         <div class="code-block"><span class="code-label">Composer</span><pre><code>composer require erikwang2013/messaging-php</code></pre></div>
         <ul>
           <li>No rdkafka, ext-zmq or ext-redis installation is needed, and neither is any official broker SDK.</li>
@@ -1657,7 +1657,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
             <thead><tr><th>Framework</th><th>Automatic behaviour</th></tr></thead>
             <tbody>
               <tr><td><code>Laravel</code></td><td><code>extra.laravel</code> discovers the provider and facade; <code>mergeConfigFrom</code> merges the default config at runtime</td></tr>
-              <tr><td><code>ThinkPHP</code></td><td><code>extra.think</code> discovers the service; the standard app's <code>post-autoload-dump</code> runs <code>service:discover</code> and <code>vendor:publish</code></td></tr>
+              <tr><td><code>ThinkPHP</code></td><td><code>extra.think</code> discovers the service; the standard app's <code>post-autoload-dump</code> runs <code>service:discover</code> and <code>vendor:publish</code> (verified in a clean ThinkPHP 8.1 app)</td></tr>
               <tr><td><code>webman</code></td><td>The install hook copies the plugin config to <code>config/plugin/erikwang2013/messaging-php/</code> (existing files are kept)</td></tr>
               <tr><td><code>Hyperf</code></td><td><code>extra.hyperf.config</code> discovers the <code>ConfigProvider</code>; the shipped defaults are used until config is published</td></tr>
               <tr><td><code>Yii2</code></td><td>The <code>yii2-extension</code> <code>extra.bootstrap</code> registers the <code>messaging</code> component when the application boots</td></tr>
@@ -1811,7 +1811,7 @@ $message = $nats-&gt;receive('orders.created', new ReceiveOptions(timeoutMs: 100
 composer test       # tests/Unit + tests/Protocol, no external services
 composer phpstan    # PHPStan level 5
 composer cs         # PHP-CS-Fixer check</code></pre></div>
-        <p>The unit/protocol suite currently has <strong>769 tests and 2815 assertions</strong>; framework unit tests are skipped automatically when the corresponding framework is not installed. On PHP 8.0, use <code>vendor/bin/phpunit -c phpunit-9.xml</code> to run the same suite (PHPUnit 9.6); PHP 8.1–8.5 use PHPUnit 10. CI also runs full PHP 8.0 linting plus a runtime smoke test.</p>
+        <p>The unit/protocol suite currently has <strong>769 tests and 2815 assertions</strong> (passing on PHP 8.5.6 and PHP 8.6.1); framework unit tests are skipped automatically when the corresponding framework is not installed. On PHP 8.0, use <code>vendor/bin/phpunit -c phpunit-9.xml</code> to run the same suite (PHPUnit 9.6); PHP 8.1–8.6 use PHPUnit 10. CI also runs full PHP 8.0 linting plus a runtime smoke test.</p>
         <div class="docs-actions">
           <a href="https://github.com/erikwang2013/messaging-php" target="_blank" rel="noopener">GitHub repository <svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"></use></svg></a>
           <a href="https://github.com/erikwang2013/messaging-php/blob/main/README_EN.md" target="_blank" rel="noopener">Full README <svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"></use></svg></a>
