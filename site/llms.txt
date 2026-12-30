@@ -1,0 +1,22 @@
+# messaging
+
+> 纯 PHP 实现的统一消息队列与事件流客户端，一套 publish / receive / ack API 覆盖 20 种系统，内置 20 个驱动与六种框架适配。
+
+> A pure-PHP messaging and event streaming client with one publish, receive and ack API for 20 systems, 20 drivers and six framework adapters.
+
+- URL: https://package.erik.xyz/messaging/
+- Languages: zh-CN, en
+- Author: erik (https://erik.xyz)
+- Sitemap: https://package.erik.xyz/messaging/sitemap.xml
+
+## 中文页面
+
+- [messaging · 纯 PHP 的统一消息客户端](https://package.erik.xyz/messaging/): 纯 PHP 实现的统一消息队列与事件流客户端，一套 publish / receive / ack API 覆盖 20 种系统，内置 20 个驱动与六种框架适配。
+- [安装与使用 · messaging](https://package.erik.xyz/messaging/docs.html): messaging-php 安装与使用文档：Composer 安装、框架自动注册、Redis Streams 与 NATS 快速开始、驱动能力矩阵和开发测试命令。
+- [驱动文档 · messaging](https://package.erik.xyz/messaging/drivers.html): messaging-php 逐驱动文档：20 个驱动名、13 套协议栈的配置键、能力声明、协议范围、限制与测试命令。
+
+## English pages
+
+- [messaging · A unified messaging client in pure PHP](https://package.erik.xyz/messaging/en.html): A pure-PHP messaging and event streaming client with one publish, receive and ack API for 20 systems, 20 drivers and six framework adapters.
+- [Installation and usage · messaging](https://package.erik.xyz/messaging/docs-en.html): Install messaging-php with Composer, use the Redis Streams and NATS quick starts, and review framework auto-registration and the driver capability matrix.
+- [Driver guides · messaging](https://package.erik.xyz/messaging/drivers-en.html): messaging-php driver guides: configuration, capabilities, protocol scope and known limitations for 20 driver names across 13 protocol stacks.
